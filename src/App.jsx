@@ -1,6 +1,11 @@
 /* ============================================================================
    TỆP: src/App.jsx — TRUNG TÂM ĐIỀU PHỐI ỨNG DỤNG MINI SPACE (b4)
-   Quản lý: Trang chủ, Trang cá nhân, Trang Cài đặt, Tìm kiếm & Đồng bộ ảnh đại diện
+   Gồm 5 khối rõ ràng, dễ tra cứu:
+   - [KHỐI 1] Khóa lưu localStorage & hàm hỗ trợ
+   - [KHỐI 2] Khai báo State (Trang đang mở, Nền Sáng/Tối, Tìm kiếm, Bài viết, Hồ sơ, Theo dõi)
+   - [KHỐI 3] Xử lý Bài viết (Đăng/Sửa chữ+ảnh, Rào cứng 1 lượt Thích, Lưu, Bình luận, Xóa)
+   - [KHỐI 4] Xử lý Hồ sơ & Tường kỷ niệm (Đồng bộ ảnh đại diện, Theo dõi, Tìm kiếm, Khôi phục)
+   - [KHỐI 5] Giao diện kết nối: Ảnh nền Sáng/Tối + Thanh tiêu đề + 3 trang + Thanh đáy + Hộp đăng bài
    ============================================================================ */
 import { useEffect, useState } from "react";
 import "./App.css";
@@ -19,27 +24,15 @@ import {
 import bgGardenDay from "./assets/images/bg-garden-day.jpg";
 import bgGardenNight from "./assets/images/bg-garden-night.jpg";
 
-const REACTION_EMOJI_MAP = {
-  like: "👍",
-  love: "❤️",
-  haha: "😆",
-  wow: "😮",
-  sad: "😢",
-};
-
+// [KHỐI 1] KHÓA LƯU TRÌNH DUYỆT & HÀM HỖ TRỢ
 const STORAGE_KEYS = {
-  POSTS: "mini_social_b4_posts_v3",
-  PROFILE: "mini_social_b4_profile_v2",
-  FOLLOWING: "mini_social_b4_following_v2",
-  SETTINGS: "mini_social_b4_settings_v2",
-  THEME: "mini_social_b4_theme_v2",
+  POSTS: "mini_space_b4_posts_v4",
+  PROFILE: "mini_space_b4_profile_v4",
+  FOLLOWING: "mini_space_b4_following_v4",
+  THEME: "mini_space_b4_theme_v4",
 };
 
-const INITIAL_SETTINGS = {
-  showActivityStatus: true,
-  privateAccount: false,
-};
-
+// Đọc dữ liệu đã lưu trong trình duyệt (localStorage)
 function loadFromStorage(key, fallbackValue) {
   try {
     const saved = localStorage.getItem(key);
@@ -49,16 +42,18 @@ function loadFromStorage(key, fallbackValue) {
   }
 }
 
+// Lưu dữ liệu xuống trình duyệt (localStorage)
 function saveToStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
     alert(
-      "Bộ nhớ trình duyệt đã đầy (ảnh/video quá nặng). Hãy thử tệp nhẹ hơn nhé!"
+      "Bộ nhớ trình duyệt đã đầy (ảnh quá nặng). Hãy thử chọn ảnh nhẹ hơn nhé!"
     );
   }
 }
 
+// Lấy giờ:phút hiện tại để gắn lên bài viết / bình luận mới
 function getCurrentTime() {
   const now = new Date();
   const h = String(now.getHours()).padStart(2, "0");
@@ -66,6 +61,7 @@ function getCurrentTime() {
   return `${h}:${m}`;
 }
 
+// Bỏ dấu tiếng Việt để hỗ trợ tìm kiếm không phân biệt dấu
 function boDauTiengViet(chuoi = "") {
   return chuoi
     .toLowerCase()
@@ -75,33 +71,25 @@ function boDauTiengViet(chuoi = "") {
 }
 
 function App() {
-  // Các trang trong b4: "home" | "profile" | "settings"
-  const [activeTab, setActiveTab] = useState("home");
+  // [KHỐI 2] CÁC STATE CHÍNH
+  const [activeTab, setActiveTab] = useState("home"); // "home" | "profile" | "settings"
   const [viewingFriendId, setViewingFriendId] = useState(null);
-  const [profileSubTab, setProfileSubTab] = useState("wall");
+  const [profileSubTab, setProfileSubTab] = useState("wall"); // "wall" | "saved"
 
-  // Chế độ nền Sáng / Tối & Cài đặt cá nhân
   const [theme, setTheme] = useState(() =>
     loadFromStorage(STORAGE_KEYS.THEME, "light")
   );
-  const [settings, setSettings] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS)
-  );
 
-  // Tìm kiếm & lọc nhanh trên Trang chủ
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearchFilter, setActiveSearchFilter] = useState("");
 
-  // Theo dõi & Bạn bè
   const [followingIds, setFollowingIds] = useState(() =>
     loadFromStorage(STORAGE_KEYS.FOLLOWING, INITIAL_FOLLOWING_IDS)
   );
 
-  // Hộp đăng & chỉnh sửa bài viết
   const [composerOpen, setComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
 
-  // Dữ liệu bài viết & hồ sơ cá nhân
   const [posts, setPosts] = useState(() =>
     loadFromStorage(STORAGE_KEYS.POSTS, INITIAL_POSTS)
   );
@@ -109,89 +97,139 @@ function App() {
     loadFromStorage(STORAGE_KEYS.PROFILE, INITIAL_PROFILE)
   );
 
-  // Áp dụng giao diện Nền trắng / Nền đen
+  // Đồng bộ nền Sáng / Tối lên thẻ <html> và lưu trình duyệt
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     saveToStorage(STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
-  // Đồng bộ đường dẫn ảnh gốc từ Vite (giữ nguyên ảnh Base64 người dùng upload)
-  useEffect(() => {
-    setPosts((prev) => {
-      let changed = false;
-      const updated = prev.map((post) => {
-        const sample = INITIAL_POSTS.find((p) => p.id === post.id);
-        if (!sample) return post;
-        const isUserImg = post.image && post.image.startsWith("data:");
-        const nextImg = isUserImg ? post.image : sample.image;
-        const nextA = sample.videoFrameA || post.videoFrameA;
-        const nextB = sample.videoFrameB || post.videoFrameB;
-        if (
-          nextImg !== post.image ||
-          nextA !== post.videoFrameA ||
-          nextB !== post.videoFrameB
-        ) {
-          changed = true;
-          return {
-            ...post,
-            image: nextImg,
-            videoFrameA: nextA,
-            videoFrameB: nextB,
-          };
-        }
-        return post;
-      });
-      return changed ? updated : prev;
-    });
-
-    setProfile((prev) => {
-      const isUserAvatar =
-        prev.avatarImage && prev.avatarImage.startsWith("data:");
-      const nextAvatar = isUserAvatar
-        ? prev.avatarImage
-        : INITIAL_PROFILE.avatarImage;
-      const needAvatar = nextAvatar !== prev.avatarImage;
-
-      const updatedWall = (prev.wallPhotos || []).map((photo) => {
-        const sample = INITIAL_PROFILE.wallPhotos.find((w) => w.id === photo.id);
-        if (!sample) return photo;
-        const isUserPhoto = photo.image && photo.image.startsWith("data:");
-        const nextImage = isUserPhoto ? photo.image : sample.image;
-        if (nextImage !== photo.image) {
-          return { ...photo, image: nextImage };
-        }
-        return photo;
-      });
-
-      const wallChanged = updatedWall.some(
-        (w, i) => w !== (prev.wallPhotos || [])[i]
-      );
-      if (!needAvatar && !wallChanged) return prev;
-      return {
-        ...prev,
-        avatarImage: nextAvatar,
-        wallPhotos: updatedWall,
-      };
-    });
-  }, []);
-
-  // Tự động lưu vào localStorage riêng của b4
+  // Tự động lưu dữ liệu vào localStorage riêng của b4
   useEffect(() => saveToStorage(STORAGE_KEYS.POSTS, posts), [posts]);
   useEffect(() => saveToStorage(STORAGE_KEYS.PROFILE, profile), [profile]);
   useEffect(
     () => saveToStorage(STORAGE_KEYS.FOLLOWING, followingIds),
     [followingIds]
   );
-  useEffect(
-    () => saveToStorage(STORAGE_KEYS.SETTINGS, settings),
-    [settings]
-  );
 
   useEffect(() => {
     document.title = `MINI SPACE - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Đồng bộ ảnh đại diện & tên mới NGAY LẬP TỨC sang các bài viết của chính người dùng
+  // [KHỐI 3] XỬ LÝ BÀI VIẾT (ĐĂNG / SỬA CHỮ+ẢNH, RÀO CỨNG 1 LƯỢT THÍCH, LƯU, BÌNH LUẬN, XÓA)
+  function handleSaveComposerPost(payload) {
+    if (payload.id) {
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === payload.id
+            ? {
+                ...post,
+                content: payload.content,
+                image: payload.image,
+                edited: true,
+              }
+            : post
+        )
+      );
+      return;
+    }
+
+    const newPost = {
+      id: Date.now(),
+      authorId: "chau",
+      author: profile.name,
+      avatarText: profile.avatarEmoji || profile.avatarText,
+      avatarImage: profile.avatarImage || "",
+      avatarBg: profile.avatarBg,
+      time: getCurrentTime(),
+      topic: "Bài mới",
+      content: payload.content,
+      baseLikes: 0,
+      likes: 0,
+      liked: false,
+      saved: false,
+      image: payload.image || "",
+      comments: [],
+    };
+    setPosts((prev) => [newPost, ...prev]);
+  }
+
+  // Rào cứng tối đa 1 lượt thích / bài viết (luôn tính từ baseLikes + 0 hoặc +1)
+  function handleToggleLike(postId) {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const baseLikes =
+          typeof post.baseLikes === "number"
+            ? Math.max(0, post.baseLikes)
+            : Math.max(0, (Number(post.likes) || 0) - (post.liked ? 1 : 0));
+        const nextLiked = !post.liked;
+        return {
+          ...post,
+          baseLikes,
+          liked: nextLiked,
+          likes: baseLikes + (nextLiked ? 1 : 0),
+        };
+      })
+    );
+  }
+
+  // Nhấp đúp ảnh: chỉ thích tối đa 1 lần (nếu đã thích rồi thì giữ nguyên)
+  function handleDoubleLike(postId) {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId || post.liked) return post;
+        const baseLikes =
+          typeof post.baseLikes === "number"
+            ? Math.max(0, post.baseLikes)
+            : Math.max(0, Number(post.likes) || 0);
+        return {
+          ...post,
+          baseLikes,
+          liked: true,
+          likes: baseLikes + 1,
+        };
+      })
+    );
+  }
+
+  // Bật / tắt trạng thái Lưu của 1 bài viết
+  function handleToggleSavePost(postId) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId ? { ...post, saved: !post.saved } : post
+      )
+    );
+  }
+
+  // Thêm 1 bình luận mới vào cuối danh sách bình luận của bài viết
+  function handleAddComment(postId, text) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              comments: [
+                ...post.comments,
+                {
+                  id: Date.now(),
+                  author: profile.name,
+                  time: getCurrentTime(),
+                  text,
+                },
+              ],
+            }
+          : post
+      )
+    );
+  }
+
+  // Xóa 1 bài viết khỏi mảng posts bằng .filter() (Immutable)
+  function handleDeletePost(id) {
+    setPosts((prev) => prev.filter((post) => post.id !== id));
+  }
+
+  // [KHỐI 4] XỬ LÝ HỒ SƠ, TƯỜNG KỶ NIỆM, THEO DÕI & TÌM KIẾM
+  // Khi đổi ảnh đại diện / tên / thêm hoặc xóa ảnh tường -> cập nhật ngay profile & bài viết của CHÂU
   function handleUpdateProfile(nextProfile) {
     setProfile(nextProfile);
     setPosts((prev) =>
@@ -209,186 +247,7 @@ function App() {
     );
   }
 
-  // Lưu bài viết mới hoặc lưu sau khi chỉnh sửa
-  function handleSaveComposerPost(payload) {
-    if (payload.id) {
-      setPosts((prev) =>
-        prev.map((post) =>
-          post.id === payload.id
-            ? {
-                ...post,
-                content: payload.content,
-                image: payload.image,
-                videoUrl: payload.videoUrl,
-                photoFilter: payload.photoFilter,
-                edited: true,
-              }
-            : post
-        )
-      );
-      return;
-    }
-
-    const newPost = {
-      id: Date.now(),
-      authorId: "chau",
-      author: profile.name,
-      avatarText: profile.avatarEmoji || profile.avatarText,
-      avatarImage: profile.avatarImage || "",
-      avatarBg: profile.avatarBg,
-      time: getCurrentTime(),
-      topic: payload.videoUrl ? "Video" : "Bài mới",
-      content: payload.content,
-      baseLikes: 0,
-      likes: 0,
-      myReaction: "",
-      reactionSummary: ["❤️"],
-      saved: false,
-      image: payload.image || "",
-      videoUrl: payload.videoUrl || "",
-      photoFilter: payload.photoFilter || "none",
-      comments: [],
-    };
-    setPosts((prev) => [newPost, ...prev]);
-  }
-
-  // RÀO CỨNG SỐ LẦN LIKE: Mỗi người tối đa 1 lượt tương tác / bài viết (luôn tính từ baseLikes + 0 hoặc +1)
-  function handleReactPost(postId, reactionId) {
-    if (!Object.prototype.hasOwnProperty.call(REACTION_EMOJI_MAP, reactionId)) {
-      return;
-    }
-
-    setPosts((prev) =>
-      prev.map((post) => {
-        if (post.id !== postId) return post;
-
-        const prevReaction =
-          post.myReaction &&
-          Object.prototype.hasOwnProperty.call(
-            REACTION_EMOJI_MAP,
-            post.myReaction
-          )
-            ? post.myReaction
-            : "";
-
-        // Neo chặt số lượt tương tác gốc (không bao gồm lượt của người dùng hiện tại)
-        const baseLikes =
-          typeof post.baseLikes === "number"
-            ? Math.max(0, post.baseLikes)
-            : Math.max(0, (Number(post.likes) || 0) - (prevReaction ? 1 : 0));
-
-        const isRemoving = prevReaction === reactionId;
-        const nextReaction = isRemoving ? "" : reactionId;
-
-        // Tuyệt đối chỉ có thể là baseLikes (chưa thích) hoặc baseLikes + 1 (đã thích)
-        const nextLikes = baseLikes + (nextReaction ? 1 : 0);
-
-        const emoji = REACTION_EMOJI_MAP[nextReaction];
-        const baseSummary = post.reactionSummary || ["👍", "❤️"];
-        const nextSummary = emoji
-          ? [emoji, ...baseSummary.filter((e) => e !== emoji)].slice(0, 3)
-          : baseSummary;
-
-        return {
-          ...post,
-          baseLikes,
-          likes: nextLikes,
-          myReaction: nextReaction,
-          reactionSummary: nextSummary,
-        };
-      })
-    );
-  }
-
-  // Nhấp đúp ảnh: xử lý nguyên tử trong setPosts, chỉ thả tim tối đa 1 lần duy nhất (không cộng dồn, không tự hủy khi nhấp đúp liên tiếp)
-  function handleDoubleLike(postId) {
-    setPosts((prev) =>
-      prev.map((post) => {
-        if (post.id !== postId) return post;
-        if (post.myReaction) return post;
-
-        const baseLikes =
-          typeof post.baseLikes === "number"
-            ? Math.max(0, post.baseLikes)
-            : Math.max(0, Number(post.likes) || 0);
-
-        const baseSummary = post.reactionSummary || ["👍", "❤️"];
-        const nextSummary = [
-          "❤️",
-          ...baseSummary.filter((e) => e !== "❤️"),
-        ].slice(0, 3);
-
-        return {
-          ...post,
-          baseLikes,
-          likes: baseLikes + 1,
-          myReaction: "love",
-          reactionSummary: nextSummary,
-        };
-      })
-    );
-  }
-
-  function handleToggleSavePost(postId) {
-    setPosts((prev) =>
-      prev.map((post) =>
-        post.id === postId ? { ...post, saved: !post.saved } : post
-      )
-    );
-  }
-
-  function handleAddComment(postId, text) {
-    setPosts((prev) =>
-      prev.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              comments: [
-                ...post.comments,
-                {
-                  id: Date.now(),
-                  author: profile.name,
-                  time: getCurrentTime(),
-                  text,
-                  replies: [],
-                },
-              ],
-            }
-          : post
-      )
-    );
-  }
-
-  function handleAddReply(postId, commentId, text) {
-    setPosts((prev) =>
-      prev.map((post) => {
-        if (post.id !== postId) return post;
-        return {
-          ...post,
-          comments: post.comments.map((cmt) => {
-            if (cmt.id !== commentId) return cmt;
-            return {
-              ...cmt,
-              replies: [
-                ...(cmt.replies || []),
-                {
-                  id: Date.now(),
-                  author: profile.name,
-                  time: getCurrentTime(),
-                  text,
-                },
-              ],
-            };
-          }),
-        };
-      })
-    );
-  }
-
-  function handleDeletePost(id) {
-    setPosts((prev) => prev.filter((post) => post.id !== id));
-  }
-
+  // Theo dõi hoặc bỏ theo dõi 1 người bạn
   function handleToggleFollow(userId) {
     const alreadyFollowing = followingIds.includes(userId);
     setFollowingIds((prev) =>
@@ -396,17 +255,13 @@ function App() {
     );
   }
 
-  // Mở Trang cá nhân từ Thanh tìm kiếm
+  // Mở trang cá nhân của mình ("chau") hoặc của 1 người bạn
   function handleOpenUserProfile(authorId) {
-    if (!authorId || authorId === "chau") {
-      setViewingFriendId(null);
-    } else {
-      setViewingFriendId(authorId);
-    }
+    setViewingFriendId(!authorId || authorId === "chau" ? null : authorId);
     setActiveTab("profile");
   }
 
-  // Chạy lối tắt chức năng cơ bản từ Thanh tìm kiếm trên đỉnh
+  // Chạy lối tắt chức năng khi chọn trong thanh tìm kiếm
   function handleRunFeature(featureId) {
     setSearchQuery("");
     if (featureId === "go-home") {
@@ -415,11 +270,7 @@ function App() {
     } else if (featureId === "open-composer") {
       setEditingPost(null);
       setComposerOpen(true);
-    } else if (featureId === "go-profile") {
-      setViewingFriendId(null);
-      setProfileSubTab("wall");
-      setActiveTab("profile");
-    } else if (featureId === "go-wall") {
+    } else if (featureId === "go-profile" || featureId === "go-wall") {
       setViewingFriendId(null);
       setProfileSubTab("wall");
       setActiveTab("profile");
@@ -435,6 +286,7 @@ function App() {
     }
   }
 
+  // Chuyển về Trang chủ và cuộn tới đúng bài viết vừa chọn trong tìm kiếm
   function handleJumpToPost(postId) {
     setActiveSearchFilter("");
     setSearchQuery("");
@@ -445,18 +297,19 @@ function App() {
     }, 100);
   }
 
+  // Lọc bảng tin Trang chủ theo từ khóa tìm kiếm
   function handleSubmitSearch(term) {
     setActiveSearchFilter(term.trim());
     setActiveTab("home");
   }
 
+  // Đổi tab ở thanh điều hướng đáy (Trang chủ <-> Cá nhân)
   function handleChangeTab(nextTab) {
-    if (nextTab === "profile") {
-      setViewingFriendId(null);
-    }
+    if (nextTab === "profile") setViewingFriendId(null);
     setActiveTab(nextTab);
   }
 
+  // Xóa dữ liệu lưu cục bộ và khôi phục toàn bộ dữ liệu mẫu ban đầu
   function handleResetData() {
     if (!window.confirm("Bạn có muốn khôi phục lại toàn bộ dữ liệu mẫu không?")) {
       return;
@@ -465,7 +318,6 @@ function App() {
     setPosts(INITIAL_POSTS);
     setProfile(INITIAL_PROFILE);
     setFollowingIds(INITIAL_FOLLOWING_IDS);
-    setSettings(INITIAL_SETTINGS);
     setTheme("light");
     setSearchQuery("");
     setActiveSearchFilter("");
@@ -492,9 +344,10 @@ function App() {
     ? CLASS_FRIENDS.find((f) => f.id === viewingFriendId) || null
     : null;
 
+  // [KHỐI 5] GIAO DIỆN CHÍNH
   return (
     <div className="ig-app-shell">
-      {/* Lớp ảnh nền vườn hoa tím & ngôi nhà đồng bộ Sáng / Tối */}
+      {/* Ảnh nền vườn hoa tím (Sáng) & ngôi nhà lên đèn (Tối) */}
       <div className="ambient-scene-bg" aria-hidden="true">
         <div
           className="ambient-scene-layer layer-day"
@@ -529,8 +382,6 @@ function App() {
           <BangTinTrangChu
             profile={profile}
             posts={filteredPosts}
-            friends={CLASS_FRIENDS}
-            showActivityStatus={settings.showActivityStatus}
             totalCount={posts.length}
             activeFilterLabel={activeFilterLabel}
             onClearFilter={() => {
@@ -541,11 +392,10 @@ function App() {
               setEditingPost(null);
               setComposerOpen(true);
             }}
-            onReactPost={handleReactPost}
+            onToggleLike={handleToggleLike}
             onDoubleLike={handleDoubleLike}
             onToggleSave={handleToggleSavePost}
             onAddComment={handleAddComment}
-            onAddReply={handleAddReply}
             onEditPost={(post) => {
               setEditingPost(post);
               setComposerOpen(true);
@@ -570,7 +420,6 @@ function App() {
             profileSubTab={profileSubTab}
             onChangeProfileSubTab={setProfileSubTab}
             onBackToMyProfile={() => setViewingFriendId(null)}
-            showActivityStatus={settings.showActivityStatus}
             onToggleFollow={handleToggleFollow}
             onOpenSettings={() => setActiveTab("settings")}
             onUpdateProfile={handleUpdateProfile}
@@ -582,22 +431,18 @@ function App() {
           <TrangCaiDat
             profile={profile}
             theme={theme}
-            settings={settings}
             onChangeTheme={setTheme}
-            onUpdateSettings={setSettings}
             onResetData={handleResetData}
             onBack={() => setActiveTab("profile")}
           />
         )}
       </main>
 
-      {/* Thanh điều hướng cố định 2 mục: Trang chủ & Cá nhân */}
       <ThanhDieuHuongDay
         activeTab={activeTab === "settings" ? "profile" : activeTab}
         onChangeTab={handleChangeTab}
       />
 
-      {/* Hộp đăng & chỉnh sửa bài viết */}
       {composerOpen && (
         <HopDangSuaBai
           profile={profile}

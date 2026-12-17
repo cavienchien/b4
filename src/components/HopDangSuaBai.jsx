@@ -1,68 +1,37 @@
 /* ============================================================================
    TỆP: src/components/HopDangSuaBai.jsx — HỘP ĐĂNG & CHỈNH SỬA BÀI VIẾT
-   Tính năng gồm:
-   - Đăng bài mới hoặc chỉnh sửa bài viết đã đăng
-   - Chọn ảnh / video từ thiết bị + 5 bộ lọc màu ảnh
+   Chức năng chính (tối giản):
+   - Viết chữ và/hoặc chọn 1 hình ảnh từ máy tính
+   - Dùng chung cho cả Đăng bài mới và Chỉnh sửa bài đã đăng
    ============================================================================ */
 import { useState } from "react";
 
-const DANH_SACH_BO_LOC = [
-  { id: "none", nhan: "Gốc", css: "none" },
-  {
-    id: "warm",
-    nhan: "Ấm áp",
-    css: "sepia(0.25) saturate(1.25) contrast(1.05)",
-  },
-  {
-    id: "pastel",
-    nhan: "Dịu nhẹ",
-    css: "brightness(1.08) saturate(0.92) contrast(0.95)",
-  },
-  { id: "bw", nhan: "Đen trắng", css: "grayscale(1) contrast(1.12)" },
-  { id: "vivid", nhan: "Rực rỡ", css: "saturate(1.45) contrast(1.08)" },
-];
-
-// Hộp đăng bài & chỉnh sửa bài viết
 function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
   const [noiDung, setNoiDung] = useState(editingPost?.content || "");
-  const [duongDanTep, setDuongDanTep] = useState(
-    editingPost?.videoUrl || editingPost?.image || ""
-  );
-  const [loaiTep, setLoaiTep] = useState(
-    editingPost?.videoUrl ? "video" : editingPost?.image ? "image" : ""
-  );
-  const [boLocAnh, setBoLocAnh] = useState(editingPost?.photoFilter || "none");
+  const [hinhAnh, setHinhAnh] = useState(editingPost?.image || "");
 
-  // Chọn ảnh hoặc video từ thiết bị
-  function xuLyChonTep(e) {
+  // Đọc hình ảnh người dùng chọn từ máy tính thành chuỗi Base64 để hiển thị & lưu
+  function xuLyChonAnh(e) {
     const tep = e.target.files?.[0];
     if (!tep) return;
-    const laVideo = tep.type.startsWith("video/");
     const boDoc = new FileReader();
-    boDoc.onload = () => {
-      setDuongDanTep(boDoc.result);
-      setLoaiTep(laVideo ? "video" : "image");
-    };
+    boDoc.onload = () => setHinhAnh(boDoc.result);
     boDoc.readAsDataURL(tep);
     e.target.value = "";
   }
 
+  // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback onSavePost
   function xuLyGuiBai(e) {
     e.preventDefault();
-    if (!noiDung.trim() && !duongDanTep) return;
+    if (!noiDung.trim() && !hinhAnh) return;
 
     onSavePost({
       id: editingPost?.id || null,
       content: noiDung.trim(),
-      image: loaiTep === "image" ? duongDanTep : "",
-      videoUrl: loaiTep === "video" ? duongDanTep : "",
-      photoFilter: loaiTep === "image" ? boLocAnh : "none",
+      image: hinhAnh,
     });
     onClose();
   }
-
-  const boLocDangChon =
-    DANH_SACH_BO_LOC.find((f) => f.id === boLocAnh) || DANH_SACH_BO_LOC[0];
 
   return (
     <div className="composer-backdrop" onClick={onClose}>
@@ -71,7 +40,6 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
         onClick={(e) => e.stopPropagation()}
         onSubmit={xuLyGuiBai}
       >
-        {/* Thanh đầu hộp đăng / chỉnh sửa */}
         <div className="composer-head">
           <button
             type="button"
@@ -84,12 +52,11 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             {editingPost ? "Chỉnh sửa bài viết" : "Tạo bài viết mới"}
           </strong>
           <button type="submit" className="btn-link composer-submit">
-            {editingPost ? "Lưu" : "Chia sẻ"}
+            {editingPost ? "Lưu" : "Đăng"}
           </button>
         </div>
 
         <div className="composer-body">
-          {/* Thông tin tác giả */}
           <div className="composer-author">
             {profile.avatarImage ? (
               <img
@@ -111,67 +78,35 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             </div>
           </div>
 
-          {/* Ô nhập nội dung */}
           <textarea
             rows={4}
-            placeholder="Viết chú thích hoặc chia sẻ cảm nghĩ của bạn..."
+            placeholder="Bạn đang nghĩ gì? Nhập chữ hoặc chọn thêm hình ảnh..."
             value={noiDung}
             onChange={(e) => setNoiDung(e.target.value)}
             autoFocus
           />
 
-          {/* Xem trước ảnh / video & bộ lọc màu */}
-          {duongDanTep && (
+          {hinhAnh && (
             <div className="composer-media-preview">
-              {loaiTep === "video" ? (
-                <video src={duongDanTep} controls className="composer-video" />
-              ) : (
-                <img
-                  src={duongDanTep}
-                  alt="Xem trước"
-                  style={{ filter: boLocDangChon.css }}
-                />
-              )}
+              <img src={hinhAnh} alt="Xem trước ảnh bài viết" />
               <button
                 type="button"
                 className="remove-img-btn"
-                onClick={() => {
-                  setDuongDanTep("");
-                  setLoaiTep("");
-                  setBoLocAnh("none");
-                }}
+                onClick={() => setHinhAnh("")}
               >
-                ✕ Gỡ tệp
+                ✕ Gỡ ảnh
               </button>
-
-              {loaiTep === "image" && (
-                <div className="composer-filters-row">
-                  {DANH_SACH_BO_LOC.map((boLoc) => (
-                    <button
-                      key={boLoc.id}
-                      type="button"
-                      className={`sort-pill ${
-                        boLocAnh === boLoc.id ? "active" : ""
-                      }`}
-                      onClick={() => setBoLocAnh(boLoc.id)}
-                    >
-                      {boLoc.nhan}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           )}
 
-          {/* Thanh công cụ gắn Ảnh / Video */}
           <div className="composer-tools-bar">
             <label className="btn-ghost file-label">
-              🖼️ Ảnh / Video
+              🖼️ Chọn hình ảnh
               <input
                 type="file"
-                accept="image/*,video/*"
+                accept="image/*"
                 hidden
-                onChange={xuLyChonTep}
+                onChange={xuLyChonAnh}
               />
             </label>
           </div>

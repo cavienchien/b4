@@ -1,22 +1,13 @@
 /* ============================================================================
-   TỆP: src/components/TrangCaNhan.jsx — TRANG CÁ NHÂN CỦA NGƯỜI DÙNG
-   Gồm 3 phần chính:
-   - [PHẦN 1] Khung đầu hồ sơ: Trạng thái hoạt động, nút Sửa hồ sơ, nút Cài đặt,
-              đổi ảnh đại diện từ máy, thống kê Đang theo dõi / Người theo dõi / Bạn bè
-   - [PHẦN 2] Tự bạch cá nhân & Lưới sở thích (+ Thêm sở thích)
-   - [PHẦN 3] Chuyển mục giữa Tường kỷ niệm (tải ảnh, phóng to, nhãn dán, xóa)
-              và Bài viết đã lưu
+   TỆP: src/components/TrangCaNhan.jsx — TRANG CÁ NHÂN & TƯỜNG HỒ SƠ (TƯỜNG KỶ NIỆM)
+   Gồm 2 phần gọn gàng:
+   - [PHẦN 1] Khung đầu hồ sơ: Đổi ảnh đại diện, Sửa hồ sơ (tên + trạng thái),
+              nút ⚙️ Cài đặt, và thống kê Đang theo dõi / Người theo dõi / Bạn bè
+   - [PHẦN 2] 2 mục chuyển đổi:
+              + Tường kỷ niệm (tải ảnh từ máy, xem phóng to, xóa ảnh)
+              + Bài viết đã lưu (xem danh sách và bỏ lưu)
    ============================================================================ */
 import { useState } from "react";
-
-const MAU_NEN_SO_THICH = [
-  "linear-gradient(135deg, #ec4899, #8b5cf6)",
-  "linear-gradient(135deg, #06b6d4, #2563eb)",
-  "linear-gradient(135deg, #f59e0b, #ef4444)",
-  "linear-gradient(135deg, #10b981, #0ea5e9)",
-];
-
-const NHAN_DAN_TUONG = ["", "✨", "🦋", "🎀", "💖", "🔥"];
 
 function TrangCaNhan({
   profile,
@@ -28,30 +19,25 @@ function TrangCaNhan({
   profileSubTab = "wall",
   onChangeProfileSubTab,
   onBackToMyProfile,
-  showActivityStatus,
   onToggleFollow,
   onOpenSettings,
   onUpdateProfile,
   onToggleSavePost,
 }) {
+  // State cục bộ phục vụ sửa hồ sơ, tải ảnh tường, phóng to ảnh và hộp danh sách bạn bè
   const [dangSuaHoSo, setDangSuaHoSo] = useState(false);
   const [oTenHienThi, setOTenHienThi] = useState(profile.name);
   const [oTrangThai, setOTrangThai] = useState(profile.statusBubble);
-  const [oTuBach, setOTuBach] = useState(profile.bios.join("\n"));
-
-  const [moThemSoThich, setMoThemSoThich] = useState(false);
-  const [tenSoThich, setTenSoThich] = useState("");
-  const [bieuTuongSoThich, setBieuTuongSoThich] = useState("⭐");
 
   const [mucNoiBo, setMucNoiBo] = useState("wall");
   const mucDangXem = onChangeProfileSubTab ? profileSubTab : mucNoiBo;
   const datMucDangXem = onChangeProfileSubTab || setMucNoiBo;
+
   const [chuThichAnhTuong, setChuThichAnhTuong] = useState("");
   const [anhPhongTo, setAnhPhongTo] = useState(null);
-
-  // Hộp thoại danh sách Đang theo dõi / Người theo dõi / Bạn bè
   const [mucHopKetNoi, setMucHopKetNoi] = useState(null);
 
+  // Tính toán danh sách Đang theo dõi / Người theo dõi / Bạn bè từ State ở App.jsx
   const danhSachDangTheoDoi = friends.filter((f) =>
     followingIds.includes(f.id)
   );
@@ -71,26 +57,21 @@ function TrangCaNhan({
   function xuLyBatDauSua() {
     setOTenHienThi(profile.name);
     setOTrangThai(profile.statusBubble);
-    setOTuBach(profile.bios.join("\n"));
     setDangSuaHoSo(true);
   }
 
+  // Lưu tên hiển thị & bong bóng trạng thái lên App.jsx
   function xuLyLuuHoSo(e) {
     e.preventDefault();
-    const danhSachTuBach = oTuBach
-      .split("\n")
-      .map((dong) => dong.trim())
-      .filter(Boolean);
-
     onUpdateProfile({
       ...profile,
       name: oTenHienThi.trim() || profile.name,
       statusBubble: oTrangThai.trim() || "Xin chào, mình ở đây nè!",
-      bios: danhSachTuBach.length > 0 ? danhSachTuBach : profile.bios,
     });
     setDangSuaHoSo(false);
   }
 
+  // Đổi ảnh đại diện từ máy -> đồng bộ tức thì toàn ứng dụng qua onUpdateProfile
   function xuLyDoiAnhDaiDien(e) {
     const tep = e.target.files?.[0];
     if (!tep) return;
@@ -105,28 +86,7 @@ function TrangCaNhan({
     e.target.value = "";
   }
 
-  function xuLyThemSoThich(e) {
-    e.preventDefault();
-    if (!tenSoThich.trim()) return;
-
-    const mauNen =
-      MAU_NEN_SO_THICH[profile.interests.length % MAU_NEN_SO_THICH.length];
-    const mucMoi = {
-      id: `int-${Date.now()}`,
-      name: tenSoThich.trim(),
-      emoji: bieuTuongSoThich.trim() || "⭐",
-      bg: mauNen,
-    };
-
-    onUpdateProfile({
-      ...profile,
-      interests: [...profile.interests, mucMoi],
-    });
-    setTenSoThich("");
-    setBieuTuongSoThich("⭐");
-    setMoThemSoThich(false);
-  }
-
+  // Tải ảnh mới lên Tường kỷ niệm (cập nhật Immutable: tạo mảng mới [anhMoi, ...cũ])
   function xuLyTaiAnhLenTuong(e) {
     const tep = e.target.files?.[0];
     if (!tep) return;
@@ -148,7 +108,6 @@ function TrangCaNhan({
         borderType: soLuong % 2 === 0 ? "neon" : "white",
         bg: "linear-gradient(135deg, #312e81, #ec4899)",
         emoji: "📸",
-        sticker: "✨",
         image: boDoc.result,
       };
 
@@ -162,16 +121,7 @@ function TrangCaNhan({
     e.target.value = "";
   }
 
-  function xuLyDoiNhanDan(maAnh) {
-    const danhSachCapNhat = profile.wallPhotos.map((anh) => {
-      if (anh.id !== maAnh) return anh;
-      const viTri = NHAN_DAN_TUONG.indexOf(anh.sticker || "");
-      const nhanDanKe = NHAN_DAN_TUONG[(viTri + 1) % NHAN_DAN_TUONG.length];
-      return { ...anh, sticker: nhanDanKe };
-    });
-    onUpdateProfile({ ...profile, wallPhotos: danhSachCapNhat });
-  }
-
+  // Xóa 1 ảnh khỏi Tường kỷ niệm bằng .filter() (Immutable)
   function xuLyXoaAnhTuong(maAnh) {
     const danhSachCapNhat = profile.wallPhotos.filter((p) => p.id !== maAnh);
     onUpdateProfile({ ...profile, wallPhotos: danhSachCapNhat });
@@ -184,7 +134,7 @@ function TrangCaNhan({
       ? danhSachNguoiTheoDoi
       : danhSachBanBe;
 
-  // Nếu đang xem trang cá nhân của một người bạn (mở từ Tìm kiếm)
+  // Chế độ xem trang cá nhân của một người bạn (mở từ Thanh tìm kiếm)
   if (viewingFriend) {
     const dangTheoDoiBan = followingIds.includes(viewingFriend.id);
     return (
@@ -220,9 +170,6 @@ function TrangCaNhan({
             >
               <span>{viewingFriend.avatarText}</span>
             </div>
-            {showActivityStatus && viewingFriend.online && (
-              <span className="hero-online-dot" />
-            )}
             <div className="status-speech-bubble">{viewingFriend.status}</div>
           </div>
 
@@ -272,15 +219,7 @@ function TrangCaNhan({
         <div className="cosmic-planet planet-two" />
 
         <div className="hero-top-actions">
-          <span
-            className={`activity-status-pill ${
-              showActivityStatus ? "online" : "offline"
-            }`}
-          >
-            <span className="status-led" />
-            {showActivityStatus ? "Đang hoạt động" : "Đã tắt trạng thái"}
-          </span>
-
+          <span />
           <div className="hero-right-btns">
             <button
               type="button"
@@ -313,8 +252,6 @@ function TrangCaNhan({
               <span>{profile.avatarEmoji || profile.avatarText}</span>
             )}
           </div>
-
-          {showActivityStatus && <span className="hero-online-dot" />}
 
           <label
             className="avatar-upload-badge"
@@ -363,6 +300,7 @@ function TrangCaNhan({
           </button>
         </div>
 
+        {/* Biểu mẫu chỉnh sửa Tên hiển thị & Bong bóng trạng thái */}
         {dangSuaHoSo && (
           <form className="yope-edit-form" onSubmit={xuLyLuuHoSo}>
             <div className="edit-field">
@@ -381,14 +319,6 @@ function TrangCaNhan({
                 onChange={(e) => setOTrangThai(e.target.value)}
               />
             </div>
-            <div className="edit-field">
-              <label>Danh sách tự bạch (mỗi dòng 1 câu)</label>
-              <textarea
-                rows={3}
-                value={oTuBach}
-                onChange={(e) => setOTuBach(e.target.value)}
-              />
-            </div>
             <button type="submit" className="btn-primary">
               Lưu thay đổi
             </button>
@@ -396,69 +326,7 @@ function TrangCaNhan({
         )}
       </div>
 
-      {/* 2. PHẦN TỰ BẠCH & SỞ THÍCH */}
-      <div className="bio-interest-grid">
-        <div className="panel-card yope-bio-box">
-          <h3 className="sub-heading">💭 Tự bạch của mình</h3>
-          <ul className="bio-list">
-            {profile.bios.map((dong, index) => (
-              <li key={index} className="bio-chip">
-                ✦ {dong}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="panel-card yope-interest-box">
-          <h3 className="sub-heading">💖 Sở thích & Thần tượng</h3>
-          <div className="interest-circles-grid">
-            {profile.interests.map((muc) => (
-              <div key={muc.id} className="interest-item">
-                <div
-                  className="interest-avatar"
-                  style={{ background: muc.bg }}
-                >
-                  {muc.emoji}
-                </div>
-                <span>{muc.name}</span>
-              </div>
-            ))}
-
-            <button
-              type="button"
-              className="interest-item add-interest-trigger"
-              onClick={() => setMoThemSoThich((truoc) => !truoc)}
-            >
-              <div className="interest-avatar add-circle">+</div>
-              <span>Thêm sở thích</span>
-            </button>
-          </div>
-
-          {moThemSoThich && (
-            <form className="add-interest-form" onSubmit={xuLyThemSoThich}>
-              <input
-                type="text"
-                className="emoji-input"
-                maxLength={2}
-                value={bieuTuongSoThich}
-                onChange={(e) => setBieuTuongSoThich(e.target.value)}
-                title="Biểu tượng"
-              />
-              <input
-                type="text"
-                placeholder="Tên sở thích / thần tượng..."
-                value={tenSoThich}
-                onChange={(e) => setTenSoThich(e.target.value)}
-              />
-              <button type="submit" className="btn-mini">
-                Thêm
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-
-      {/* Thanh chuyển mục: Tường kỷ niệm / Bài viết đã lưu */}
+      {/* 2. THANH CHUYỂN MỤC: TƯỜNG KỶ NIỆM / BÀI VIẾT ĐÃ LƯU */}
       <div className="profile-sub-tabs">
         <button
           type="button"
@@ -476,13 +344,9 @@ function TrangCaNhan({
         </button>
       </div>
 
-      {/* 3A. TƯỜNG KỶ NIỆM */}
+      {/* 2A. TƯỜNG HỒ SƠ (TƯỜNG KỶ NIỆM) */}
       {mucDangXem === "wall" ? (
         <div className="my-wall-section">
-          <div className="wall-top-strip">
-            <div className="wall-privacy-strip">🔒 khu vực chỉ bạn bè thấy</div>
-          </div>
-
           <div className="wall-header-row">
             <h2 className="wall-art-title">TƯỜNG KỶ NIỆM</h2>
             <span className="wall-count-pill">
@@ -517,10 +381,6 @@ function TrangCaNhan({
                 }`}
                 style={{ transform: `rotate(${anh.rotate}deg)` }}
               >
-                {anh.sticker && (
-                  <span className="wall-sticker-badge">{anh.sticker}</span>
-                )}
-
                 <div
                   className="scrapbook-media"
                   onClick={() => setAnhPhongTo(anh)}
@@ -547,14 +407,6 @@ function TrangCaNhan({
                     <button
                       type="button"
                       className="wall-tool-btn"
-                      title="Đổi nhãn dán trang trí"
-                      onClick={() => xuLyDoiNhanDan(anh.id)}
-                    >
-                      ✨
-                    </button>
-                    <button
-                      type="button"
-                      className="wall-tool-btn"
                       title="Xóa ảnh này"
                       onClick={() => xuLyXoaAnhTuong(anh.id)}
                     >
@@ -567,6 +419,7 @@ function TrangCaNhan({
           </div>
         </div>
       ) : (
+        /* 2B. BỘ SƯU TẬP BÀI VIẾT ĐÃ LƯU */
         <div className="panel-card saved-posts-box">
           <h3 className="sub-heading">🔖 Bộ sưu tập bài viết đã lưu</h3>
           {savedPosts.length === 0 ? (
@@ -656,16 +509,11 @@ function TrangCaNhan({
               ) : (
                 danhSachHopKetNoi.map((nguoiDung) => (
                   <div key={nguoiDung.id} className="social-user-row">
-                    <div className="fb-chat-avatar-wrap">
-                      <div
-                        className="avatar-circle avatar-sm"
-                        style={{ background: nguoiDung.avatarBg }}
-                      >
-                        {nguoiDung.avatarText}
-                      </div>
-                      {showActivityStatus && nguoiDung.online && (
-                        <span className="fb-online-dot" />
-                      )}
+                    <div
+                      className="avatar-circle avatar-sm"
+                      style={{ background: nguoiDung.avatarBg }}
+                    >
+                      {nguoiDung.avatarText}
                     </div>
                     <div className="classmate-info">
                       <strong>{nguoiDung.name}</strong>
@@ -692,7 +540,7 @@ function TrangCaNhan({
         </div>
       )}
 
-      {/* Khung phóng to ảnh Tường kỷ niệm */}
+      {/* Khung phóng to ảnh khi bấm vào 1 ảnh trên Tường kỷ niệm */}
       {anhPhongTo && (
         <div
           className="lightbox-overlay"

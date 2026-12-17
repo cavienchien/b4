@@ -1,119 +1,30 @@
 /* ============================================================================
    TỆP: src/components/BangTinTrangChu.jsx — TRANG CHỦ BẢNG TIN MINI SPACE
-   Mục lục nhanh:
-   - KhungVideoAi   : Khung phát video ngắn chuyển cảnh trực tiếp trên bảng tin
-   - TheBaiViet     : Thẻ hiển thị 1 bài viết (nội dung, ảnh/video, 5 cảm xúc
-                      ràng buộc 1 lần, nút Sửa + Xóa ở góc trái dưới, Lưu ở góc phải,
-                      và cây bình luận trả lời nhiều cấp)
-   - BangTinTrangChu: Gồm (1) Thanh đăng bài nhỏ gọn, (2) Danh sách bài viết
+   Gồm 2 thành phần rõ ràng:
+   - TheBaiViet     : Hiển thị 1 bài viết (chữ + ảnh, 1 nút Thích rào cứng tối đa 1 lần,
+                      nút Sửa, Xóa, Lưu và danh sách bình luận đơn giản)
+   - BangTinTrangChu: Thanh mở hộp đăng bài + thanh bộ lọc tìm kiếm + danh sách TheBaiViet
    ============================================================================ */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const DANH_SACH_CAM_XUC = [
-  { id: "like", emoji: "👍", nhan: "Thích", mau: "#2563eb" },
-  { id: "love", emoji: "❤️", nhan: "Yêu thích", mau: "#e11d48" },
-  { id: "haha", emoji: "😆", nhan: "Cười lớn", mau: "#d97706" },
-  { id: "wow", emoji: "😮", nhan: "Ngạc nhiên", mau: "#ea580c" },
-  { id: "sad", emoji: "😢", nhan: "Buồn", mau: "#0284c7" },
-];
-
-const BO_LOC_ANH = {
-  none: "none",
-  warm: "sepia(0.25) saturate(1.25) contrast(1.05)",
-  pastel: "brightness(1.08) saturate(0.92) contrast(0.95)",
-  bw: "grayscale(1) contrast(1.12)",
-  vivid: "saturate(1.45) contrast(1.08)",
-};
-
-// Khung phát video ngắn chuyển cảnh trực tiếp trên Bảng tin
-function KhungVideoAi({ post, onDoubleClick }) {
-  const [dangPhat, setDangPhat] = useState(false);
-  const [canhThuHai, setCanhThuHai] = useState(false);
-
-  useEffect(() => {
-    if (!dangPhat) return;
-    const boDem = setInterval(() => {
-      setCanhThuHai((truoc) => !truoc);
-    }, 3500);
-    return () => clearInterval(boDem);
-  }, [dangPhat]);
-
-  return (
-    <div
-      className={`inline-ai-video ${dangPhat ? "playing" : ""} effect-${
-        post.videoEffect || "sparkle"
-      }`}
-      onClick={() => setDangPhat((p) => !p)}
-      onDoubleClick={onDoubleClick}
-      title="Bấm để phát / tạm dừng video ngắn"
-    >
-      <img
-        src={post.videoFrameA}
-        alt={post.content}
-        className={`reel-poster-img scene-a ${!canhThuHai ? "visible" : ""}`}
-      />
-      {post.videoFrameB && (
-        <img
-          src={post.videoFrameB}
-          alt={post.content}
-          className={`reel-poster-img scene-b ${canhThuHai ? "visible" : ""}`}
-        />
-      )}
-      <div className="reel-ambient-fx" aria-hidden="true" />
-      <div className="reel-overlay-gradient" />
-      <span className="inline-video-badge">
-        {dangPhat ? "● Đang phát video" : "▶ Video ngắn"} ·{" "}
-        {post.videoDuration || "0:12"}
-      </span>
-      {!dangPhat && <div className="reel-play-btn">▶</div>}
-    </div>
-  );
-}
-
-// Thẻ hiển thị 1 bài viết
+// Thẻ hiển thị 1 bài viết (chỉ gồm chữ + ảnh, thích 1 lần, bình luận 1 cấp)
 function TheBaiViet({
   post,
-  friends,
   isOwnPost,
-  showActivityStatus,
-  onReactPost,
+  onToggleLike,
   onDoubleLike,
   onToggleSave,
   onAddComment,
-  onAddReply,
   onEditPost,
   onDeletePost,
 }) {
   const [hieuUngTim, setHieuUngTim] = useState(false);
-  const [moBangCamXuc, setMoBangCamXuc] = useState(false);
   const [noiDungBinhLuan, setNoiDungBinhLuan] = useState("");
-  const [idBinhLuanDangTraLoi, setIdBinhLuanDangTraLoi] = useState(null);
-  const [noiDungTraLoi, setNoiDungTraLoi] = useState("");
-
-  const camXucHienTai = DANH_SACH_CAM_XUC.find((r) => r.id === post.myReaction);
-  const bieuTuongTomTat =
-    post.reactionSummary && post.reactionSummary.length > 0
-      ? post.reactionSummary
-      : ["👍", "❤️"];
-
-  const tongBinhLuan = post.comments.reduce(
-    (tong, cmt) => tong + 1 + (cmt.replies ? cmt.replies.length : 0),
-    0
-  );
-
-  const tacGiaObj = friends.find((f) => f.id === post.authorId);
-  const tacGiaDangHoatDong =
-    showActivityStatus && (isOwnPost ? true : Boolean(tacGiaObj?.online));
 
   function xuLyNhanDupAnh() {
     onDoubleLike(post.id);
     setHieuUngTim(true);
     setTimeout(() => setHieuUngTim(false), 650);
-  }
-
-  function xuLyChonCamXuc(maCamXuc) {
-    onReactPost(post.id, maCamXuc);
-    setMoBangCamXuc(false);
   }
 
   function xuLyGuiBinhLuan(e) {
@@ -123,17 +34,9 @@ function TheBaiViet({
     setNoiDungBinhLuan("");
   }
 
-  function xuLyGuiTraLoi(e, maBinhLuan) {
-    e.preventDefault();
-    if (!noiDungTraLoi.trim()) return;
-    onAddReply(post.id, maBinhLuan, noiDungTraLoi.trim());
-    setNoiDungTraLoi("");
-    setIdBinhLuanDangTraLoi(null);
-  }
-
   return (
     <article className="panel-card ig-post-card" id={`post-${post.id}`}>
-      {/* Phần đầu bài viết: Tác giả + chấm xanh hoạt động + chủ đề */}
+      {/* Đầu bài viết: Ảnh đại diện + tên tác giả + giờ đăng */}
       <div className="ig-post-header">
         <div className="ig-author">
           <div className="fb-chat-avatar-wrap">
@@ -151,7 +54,6 @@ function TheBaiViet({
                 {post.avatarText}
               </div>
             )}
-            {tacGiaDangHoatDong && <span className="fb-online-dot" />}
           </div>
           <div>
             <strong>{post.author}</strong>
@@ -164,102 +66,57 @@ function TheBaiViet({
         </div>
       </div>
 
-      {/* Nội dung bài viết */}
+      {/* Nội dung chữ */}
       {post.content && <p className="post-body-text">{post.content}</p>}
 
-      {/* Video tải từ máy / Video ngắn chuyển cảnh / Ảnh bài viết */}
-      {post.videoUrl ? (
-        <div className="ig-media-box">
-          <video src={post.videoUrl} controls className="ig-post-video" />
-        </div>
-      ) : post.mediaType === "ai-video" && post.videoFrameA ? (
-        <div className="ig-media-box">
-          <KhungVideoAi post={post} onDoubleClick={xuLyNhanDupAnh} />
+      {/* Hình ảnh bài viết (nếu có) */}
+      {post.image && (
+        <div
+          className="ig-media-box"
+          onDoubleClick={xuLyNhanDupAnh}
+          title="Nhấp đúp vào ảnh để thích (tối đa 1 lần)"
+        >
+          <img
+            src={post.image}
+            alt={post.content || "Ảnh bài viết"}
+            className="ig-post-img"
+          />
           {hieuUngTim && <span className="double-click-heart">❤️</span>}
         </div>
-      ) : (
-        post.image && (
-          <div
-            className="ig-media-box"
-            onDoubleClick={xuLyNhanDupAnh}
-            title="Nhấp đúp chuột vào ảnh để thả tim (tối đa 1 lần)"
-          >
-            <img
-              src={post.image}
-              alt={post.content || "Ảnh bài viết"}
-              className="ig-post-img"
-              style={{
-                filter: BO_LOC_ANH[post.photoFilter || "none"] || "none",
-              }}
-            />
-            {hieuUngTim && <span className="double-click-heart">❤️</span>}
-          </div>
-        )
       )}
 
-      {/* Thống kê lượt tương tác & bình luận */}
+      {/* Thống kê lượt thích & số bình luận */}
       <div className="fb-stats-row">
         <span className="fb-react-summary">
-          <span className="fb-emoji-stack">
-            {bieuTuongTomTat.slice(0, 3).map((em, idx) => (
-              <span key={idx}>{em}</span>
-            ))}
-          </span>
-          <span>{post.likes} lượt tương tác</span>
+          <span>❤️ {post.likes} lượt thích</span>
         </span>
-        <span className="comment-count">{tongBinhLuan} bình luận</span>
+        <span className="comment-count">{post.comments.length} bình luận</span>
       </div>
 
-      {/* Hàng nút tương tác: Góc trái [Thích · ✏️ Sửa · 🗑️ Xóa], góc phải [🔖 Lưu] */}
+      {/* Hàng nút tương tác: Thích (tối đa 1 lần), Sửa, Xóa, Lưu */}
       <div className="ig-actions-row">
         <div className="ig-left-actions">
-          <div
-            className={`fb-react-wrapper ${moBangCamXuc ? "open" : ""}`}
-            onMouseEnter={() => setMoBangCamXuc(true)}
-            onMouseLeave={() => setMoBangCamXuc(false)}
+          <button
+            type="button"
+            className={`action-btn ${post.liked ? "reacted" : ""}`}
+            style={
+              post.liked
+                ? {
+                    color: "#e11d48",
+                    borderColor: "#e11d4855",
+                    background: "#e11d4816",
+                  }
+                : undefined
+            }
+            onClick={() => onToggleLike(post.id)}
+            title={
+              post.liked
+                ? "Bấm lại để bỏ thích (tối đa 1 lượt/bài)"
+                : "Bấm để thích bài viết này"
+            }
           >
-            <div className="fb-reaction-dock">
-              {DANH_SACH_CAM_XUC.map((muc) => (
-                <button
-                  key={muc.id}
-                  type="button"
-                  className={`fb-react-option ${
-                    post.myReaction === muc.id ? "picked" : ""
-                  }`}
-                  title={muc.nhan}
-                  onClick={() => xuLyChonCamXuc(muc.id)}
-                >
-                  <span>{muc.emoji}</span>
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className={`action-btn ${camXucHienTai ? "reacted" : ""}`}
-              style={
-                camXucHienTai
-                  ? {
-                      color: camXucHienTai.mau,
-                      borderColor: `${camXucHienTai.mau}55`,
-                      background: `${camXucHienTai.mau}16`,
-                    }
-                  : undefined
-              }
-              onClick={() =>
-                xuLyChonCamXuc(camXucHienTai ? camXucHienTai.id : "love")
-              }
-              title={
-                camXucHienTai
-                  ? "Bấm lại để bỏ tương tác (mỗi người tối đa 1 lần)"
-                  : "Rê chuột chọn cảm xúc hoặc bấm để thả tim"
-              }
-            >
-              {camXucHienTai
-                ? `${camXucHienTai.emoji} ${camXucHienTai.nhan}`
-                : "🤍 Thích"}
-            </button>
-          </div>
+            {post.liked ? "❤️ Đã thích" : "🤍 Thích"}
+          </button>
 
           {isOwnPost && (
             <button
@@ -276,7 +133,7 @@ function TheBaiViet({
             type="button"
             className="action-btn post-delete-btn"
             onClick={() => onDeletePost(post.id)}
-            title="Xóa bản tin này"
+            title="Xóa bài viết này"
           >
             🗑️ Xóa
           </button>
@@ -292,89 +149,33 @@ function TheBaiViet({
         </button>
       </div>
 
-      {/* Cây bình luận trả lời */}
+      {/* Danh sách bình luận đơn giản */}
       {post.comments.length > 0 && (
         <div className="fb-comment-tree">
-          {post.comments.map((cmt) => {
-            const danhSachTraLoi = cmt.replies || [];
-            const dangTraLoiTaiDay = idBinhLuanDangTraLoi === cmt.id;
-
-            return (
-              <div key={cmt.id} className="fb-comment-node">
-                <div className="fb-comment-row">
-                  <div className="fb-cmt-avatar">
-                    {cmt.author.slice(0, 1).toUpperCase()}
-                  </div>
-                  <div className="fb-cmt-body">
-                    <div className="fb-cmt-bubble">
-                      <strong>{cmt.author}</strong>
-                      <p>{cmt.text}</p>
-                    </div>
-                    <div className="fb-cmt-meta">
-                      {cmt.time && <span>{cmt.time}</span>}
-                      <button
-                        type="button"
-                        className="fb-reply-trigger"
-                        onClick={() => {
-                          setIdBinhLuanDangTraLoi(
-                            dangTraLoiTaiDay ? null : cmt.id
-                          );
-                          setNoiDungTraLoi("");
-                        }}
-                      >
-                        {dangTraLoiTaiDay ? "Hủy" : "Trả lời"}
-                      </button>
-                    </div>
-                  </div>
+          {post.comments.map((cmt) => (
+            <div key={cmt.id} className="fb-comment-node">
+              <div className="fb-comment-row">
+                <div className="fb-cmt-avatar">
+                  {cmt.author.slice(0, 1).toUpperCase()}
                 </div>
-
-                {(danhSachTraLoi.length > 0 || dangTraLoiTaiDay) && (
-                  <div className="fb-replies-branch">
-                    {danhSachTraLoi.map((rep) => (
-                      <div key={rep.id} className="fb-reply-item">
-                        <div className="fb-cmt-avatar sm">
-                          {rep.author.slice(0, 1).toUpperCase()}
-                        </div>
-                        <div className="fb-cmt-body">
-                          <div className="fb-cmt-bubble">
-                            <strong>{rep.author}</strong>
-                            <p>{rep.text}</p>
-                          </div>
-                          {rep.time && (
-                            <div className="fb-cmt-meta">
-                              <span>{rep.time}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-
-                    {dangTraLoiTaiDay && (
-                      <form
-                        className="fb-reply-form"
-                        onSubmit={(e) => xuLyGuiTraLoi(e, cmt.id)}
-                      >
-                        <input
-                          type="text"
-                          autoFocus
-                          placeholder={`Trả lời ${cmt.author}...`}
-                          value={noiDungTraLoi}
-                          onChange={(e) => setNoiDungTraLoi(e.target.value)}
-                        />
-                        <button type="submit" className="btn-mini">
-                          Gửi
-                        </button>
-                      </form>
-                    )}
+                <div className="fb-cmt-body">
+                  <div className="fb-cmt-bubble">
+                    <strong>{cmt.author}</strong>
+                    <p>{cmt.text}</p>
                   </div>
-                )}
+                  {cmt.time && (
+                    <div className="fb-cmt-meta">
+                      <span>{cmt.time}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       )}
 
-      {/* Ô nhập bình luận trực tiếp */}
+      {/* Ô nhập bình luận mới */}
       <form className="ig-comment-form" onSubmit={xuLyGuiBinhLuan}>
         <input
           type="text"
@@ -393,24 +194,21 @@ function TheBaiViet({
 function BangTinTrangChu({
   profile,
   posts,
-  friends,
-  showActivityStatus,
   totalCount,
   activeFilterLabel,
   onClearFilter,
   onOpenComposer,
-  onReactPost,
+  onToggleLike,
   onDoubleLike,
   onToggleSave,
   onAddComment,
-  onAddReply,
   onEditPost,
   onDeletePost,
   onRestorePosts,
 }) {
   return (
     <section className="feed-container">
-      {/* 1. Thanh đăng bài nhỏ gọn */}
+      {/* 1. Thanh mở hộp đăng bài */}
       <div className="panel-card compact-composer-bar">
         <div className="fb-chat-avatar-wrap">
           {profile.avatarImage ? (
@@ -427,7 +225,6 @@ function BangTinTrangChu({
               {profile.avatarText}
             </div>
           )}
-          {showActivityStatus && <span className="fb-online-dot" />}
         </div>
 
         <button
@@ -435,7 +232,7 @@ function BangTinTrangChu({
           className="compact-composer-trigger"
           onClick={onOpenComposer}
         >
-          {profile.name} ơi, tạo bài viết hoặc chia sẻ ảnh/video...
+          {profile.name} ơi, viết bài mới hoặc chia sẻ hình ảnh...
         </button>
 
         <button
@@ -447,7 +244,7 @@ function BangTinTrangChu({
         </button>
       </div>
 
-      {/* Thanh báo trạng thái đang lọc khi tìm kiếm */}
+      {/* Thanh báo bộ lọc đang bật (khi tìm kiếm từ Thanh tiêu đề) */}
       {activeFilterLabel && (
         <div className="panel-card filter-banner">
           <span>{activeFilterLabel}</span>
@@ -457,25 +254,22 @@ function BangTinTrangChu({
         </div>
       )}
 
-      {/* 2. Danh sách bài viết đa chủ đề */}
+      {/* 2. Danh sách bài viết */}
       {posts.length > 0 ? (
         <div className="post-list">
           {posts.map((post) => (
             <TheBaiViet
               key={post.id}
               post={post}
-              friends={friends}
               isOwnPost={
                 !post.authorId ||
                 post.authorId === "chau" ||
                 post.author === profile.name
               }
-              showActivityStatus={showActivityStatus}
-              onReactPost={onReactPost}
+              onToggleLike={onToggleLike}
               onDoubleLike={onDoubleLike}
               onToggleSave={onToggleSave}
               onAddComment={onAddComment}
-              onAddReply={onAddReply}
               onEditPost={onEditPost}
               onDeletePost={onDeletePost}
             />
@@ -494,7 +288,7 @@ function BangTinTrangChu({
               className="btn-primary"
               onClick={onRestorePosts}
             >
-              ↺ Khôi phục lại 12 bài viết mẫu
+              ↺ Khôi phục lại danh sách bài viết mẫu
             </button>
           )}
         </div>

@@ -1,8 +1,8 @@
 /* ============================================================================
-   TỆP: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU CHO TRANG CHỦ & TRANG CÁ NHÂN
-   - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Danh sách người dùng & Theo dõi/Bạn bè)
-   - [MỤC 2] INITIAL_POSTS (12 bài viết đa chủ đề: chữ, ảnh, video ngắn)
-   - [MỤC 3] INITIAL_PROFILE (Thông tin hồ sơ CHÂU, tự bạch, sở thích, Tường kỷ niệm)
+   TỆP: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU TỐI GIẢN CHO MINI SPACE (b4)
+   - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Bạn bè & Danh sách theo dõi)
+   - [MỤC 2] INITIAL_POSTS (8 bài viết mẫu: chỉ gồm chữ và/hoặc hình ảnh)
+   - [MỤC 3] INITIAL_PROFILE (Hồ sơ CHÂU: tên, ảnh đại diện, trạng thái, Tường kỷ niệm)
    ============================================================================ */
 import post1Img from "../assets/images/post1.jpg";
 import post2Img from "../assets/images/post2.jpg";
@@ -14,12 +14,8 @@ import wall1Img from "../assets/images/wall1.jpg";
 import wall2Img from "../assets/images/wall2.jpg";
 import wall3Img from "../assets/images/wall3.jpg";
 import wall4Img from "../assets/images/wall4.jpg";
-import reel1A from "../assets/images/reel1_a.jpg";
-import reel1B from "../assets/images/reel1_b.jpg";
-import reel2A from "../assets/images/reel2_a.jpg";
-import reel2B from "../assets/images/reel2_b.jpg";
 
-// [MỤC 1] DANH SÁCH NGƯỜI DÙNG (hỗ trợ Theo dõi / Người theo dõi / Bạn bè)
+// [MỤC 1] DANH SÁCH NGƯỜI DÙNG
 export const CLASS_FRIENDS = [
   {
     id: "minh-anh",
@@ -72,7 +68,7 @@ export const CLASS_FRIENDS = [
     handle: "@giahuy",
     avatarText: "GH",
     avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
-    status: "Đang quay nhật ký sân trường",
+    status: "Học nhóm sân trường",
     online: true,
     followsMe: false,
   },
@@ -83,7 +79,7 @@ export const CLASS_FRIENDS = [
     handle: "@ngoclinh",
     avatarText: "NL",
     avatarBg: "linear-gradient(135deg, #f43f5e, #fb923c)",
-    status: "Đánh giá trà sữa & âm nhạc",
+    status: "Thích trà sữa & âm nhạc",
     online: false,
     followsMe: false,
   },
@@ -97,7 +93,7 @@ export const INITIAL_FOLLOWING_IDS = [
   "gia-huy",
 ];
 
-// [MỤC 2] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Chữ, Ảnh, Video ngắn)
+// [MỤC 2] DANH SÁCH BÀI VIẾT MẪU (CHỈ CHỮ VÀ/HOẶC HÌNH ẢNH)
 export const INITIAL_POSTS = [
   {
     id: 1,
@@ -109,9 +105,9 @@ export const INITIAL_POSTS = [
     topic: "Lập trình",
     content:
       "Hôm nay bắt đầu học React + Vite! Cảm giác chia nhỏ từng phần giao diện rồi ghép lại thật sự rất cuốn.",
+    baseLikes: 14,
     likes: 14,
-    myReaction: "",
-    reactionSummary: ["❤️", "👍"],
+    liked: false,
     saved: false,
     image: post1Img,
     comments: [
@@ -120,49 +116,11 @@ export const INITIAL_POSTS = [
         author: "CHÂU",
         time: "08:32",
         text: "Cố lên nha, React học càng sâu càng thích!",
-        replies: [
-          {
-            id: 1011,
-            author: "Nguyễn Minh Anh",
-            time: "08:35",
-            text: "Cảm ơn Châu nhiều nha!",
-          },
-        ],
       },
     ],
   },
   {
     id: 2,
-    authorId: "thu-ha",
-    author: "Phạm Thu Hà",
-    avatarText: "TH",
-    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-    time: "09:05",
-    topic: "Video ngắn",
-    content:
-      "Quay nhanh đoạn video hoàng hôn chuyển tím trên sân thượng sau giờ học. Mọi người bấm vào xem thử nha ✨",
-    likes: 27,
-    myReaction: "",
-    reactionSummary: ["❤️", "😮"],
-    saved: false,
-    mediaType: "ai-video",
-    image: reel2A,
-    videoFrameA: reel2A,
-    videoFrameB: reel2B,
-    videoEffect: "sunset",
-    videoDuration: "0:12",
-    comments: [
-      {
-        id: 201,
-        author: "Võ Gia Huy",
-        time: "09:10",
-        text: "Màu hoàng hôn đỉnh quá luôn!",
-        replies: [],
-      },
-    ],
-  },
-  {
-    id: 3,
     authorId: "quoc-bao",
     author: "Trần Quốc Bảo",
     avatarText: "QB",
@@ -171,9 +129,9 @@ export const INITIAL_POSTS = [
     topic: "Thiết kế giao diện",
     content:
       "Mình vừa tạo thành phần đầu tiên và thử phối tông màu dịu nhẹ cho giao diện. Trông tối giản mà dễ nhìn hẳn!",
+    baseLikes: 11,
     likes: 11,
-    myReaction: "",
-    reactionSummary: ["👍", "❤️"],
+    liked: false,
     saved: false,
     image: post2Img,
     comments: [
@@ -182,12 +140,11 @@ export const INITIAL_POSTS = [
         author: "Lê Hoài Nam",
         time: "09:25",
         text: "Đẹp quá bạn ơi!",
-        replies: [],
       },
     ],
   },
   {
-    id: 4,
+    id: 3,
     authorId: "ngoc-linh",
     author: "Đặng Ngọc Linh",
     avatarText: "NL",
@@ -196,9 +153,9 @@ export const INITIAL_POSTS = [
     topic: "Học tập",
     content:
       "Chia sẻ bí quyết ôn bài không buồn ngủ của mình: học 25 phút nghỉ 5 phút, uống thêm một ly trà sữa ít đường và bật nhạc không lời nhẹ nhàng, đảm bảo tỉnh táo 100% luôn! ✨",
+    baseLikes: 19,
     likes: 19,
-    myReaction: "",
-    reactionSummary: ["😆", "❤️"],
+    liked: false,
     saved: false,
     image: "",
     comments: [
@@ -207,12 +164,11 @@ export const INITIAL_POSTS = [
         author: "Phạm Thu Hà",
         time: "09:55",
         text: "Mẹo hay quá trời, áp dụng liền!",
-        replies: [],
       },
     ],
   },
   {
-    id: 5,
+    id: 4,
     authorId: "hoai-nam",
     author: "Lê Hoài Nam",
     avatarText: "HN",
@@ -221,37 +177,15 @@ export const INITIAL_POSTS = [
     topic: "Cà phê",
     content:
       "Truyền dữ liệu giữa các thành phần giúp tái sử dụng giao diện siêu gọn. Sáng nay ra quán quen làm ly bạc xỉu ngồi làm hết bài thực hành.",
+    baseLikes: 9,
     likes: 9,
-    myReaction: "",
-    reactionSummary: ["👍", "❤️"],
+    liked: false,
     saved: false,
     image: post3Img,
     comments: [],
   },
   {
-    id: 6,
-    authorId: "minh-anh",
-    author: "Nguyễn Minh Anh",
-    avatarText: "MA",
-    avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-    time: "11:00",
-    topic: "Video ngắn",
-    content:
-      "Đêm mưa ngồi làm bài bên cửa sổ nghe tiếng mưa rơi nhẹ cực kỳ tập trung 🌧️💻",
-    likes: 31,
-    myReaction: "",
-    reactionSummary: ["❤️", "😮"],
-    saved: false,
-    mediaType: "ai-video",
-    image: reel1A,
-    videoFrameA: reel1A,
-    videoFrameB: reel1B,
-    videoEffect: "rain",
-    videoDuration: "0:12",
-    comments: [],
-  },
-  {
-    id: 7,
+    id: 5,
     authorId: "thu-ha",
     author: "Phạm Thu Hà",
     avatarText: "TH",
@@ -260,9 +194,9 @@ export const INITIAL_POSTS = [
     topic: "Góc học tập",
     content:
       "Trạng thái thay đổi, giao diện cập nhật tức thì! Dọn lại góc bàn học tông hồng tím cho có thêm động lực.",
+    baseLikes: 22,
     likes: 22,
-    myReaction: "",
-    reactionSummary: ["❤️", "😮"],
+    liked: false,
     saved: false,
     image: post4Img,
     comments: [
@@ -271,12 +205,11 @@ export const INITIAL_POSTS = [
         author: "Nguyễn Minh Anh",
         time: "11:35",
         text: "Bàn học nhìn mê thật sự!",
-        replies: [],
       },
     ],
   },
   {
-    id: 8,
+    id: 6,
     authorId: "gia-huy",
     author: "Võ Gia Huy",
     avatarText: "GH",
@@ -285,9 +218,9 @@ export const INITIAL_POSTS = [
     topic: "Hoạt động lớp",
     content:
       "Cùng xây dựng MINI SPACE với cả lớp ngoài sân trường nắng đẹp nào!",
+    baseLikes: 16,
     likes: 16,
-    myReaction: "",
-    reactionSummary: ["👍", "😆"],
+    liked: false,
     saved: false,
     image: post5Img,
     comments: [
@@ -296,12 +229,11 @@ export const INITIAL_POSTS = [
         author: "Phạm Thu Hà",
         time: "13:50",
         text: "Đội hình chất lượng cao luôn!",
-        replies: [],
       },
     ],
   },
   {
-    id: 9,
+    id: 7,
     authorId: "ngoc-linh",
     author: "Đặng Ngọc Linh",
     avatarText: "NL",
@@ -310,49 +242,15 @@ export const INITIAL_POSTS = [
     topic: "Ẩm thực",
     content:
       "Tự thưởng ly trà sữa trân châu đường đen đủ vị sau khi sửa xong lỗi giao diện 🧋✨",
+    baseLikes: 25,
     likes: 25,
-    myReaction: "",
-    reactionSummary: ["❤️", "😆"],
+    liked: false,
     saved: false,
     image: wall1Img,
     comments: [],
   },
   {
-    id: 10,
-    authorId: "hoai-nam",
-    author: "Lê Hoài Nam",
-    avatarText: "HN",
-    avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
-    time: "17:20",
-    topic: "Âm nhạc",
-    content:
-      "Đeo tai nghe bật danh sách nhạc nhẹ cuối chiều. Ai có bài nhạc học bài hay gợi ý dưới bình luận với!",
-    likes: 13,
-    myReaction: "",
-    reactionSummary: ["❤️", "👍"],
-    saved: false,
-    image: wall3Img,
-    comments: [],
-  },
-  {
-    id: 11,
-    authorId: "quoc-bao",
-    author: "Trần Quốc Bảo",
-    avatarText: "QB",
-    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
-    time: "19:40",
-    topic: "Thư giãn",
-    content:
-      "Cuối tuần sạc lại năng lượng trong căn phòng đầy ánh đèn dây ấm áp. Thứ Hai chiến tiếp đồ án!",
-    likes: 18,
-    myReaction: "",
-    reactionSummary: ["❤️", "😮"],
-    saved: false,
-    image: wall2Img,
-    comments: [],
-  },
-  {
-    id: 12,
+    id: 8,
     authorId: "gia-huy",
     author: "Võ Gia Huy",
     avatarText: "GH",
@@ -361,9 +259,9 @@ export const INITIAL_POSTS = [
     topic: "Động lực",
     content:
       "Góc học khuya cùng đèn mặt trăng và tách ca cao nóng. Chúc cả lớp hoàn thành bài thật xuất sắc 🌙🚀",
+    baseLikes: 29,
     likes: 29,
-    myReaction: "",
-    reactionSummary: ["❤️", "👍"],
+    liked: false,
     saved: false,
     image: wall4Img,
     comments: [],
@@ -379,43 +277,6 @@ export const INITIAL_PROFILE = {
   avatarImage: avatarChauImg,
   avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
   statusBubble: "Xin chào, mình ở đây nè!",
-  bios: [
-    "Học chắc React mỗi ngày một chút",
-    "Viết mã gọn gàng, giao diện đẹp, không ngại sửa lỗi",
-    "Mục tiêu chinh phục môn Ứng dụng Web điểm A+ 🚀",
-  ],
-  interests: [
-    {
-      id: "int-1",
-      name: "MrBeast",
-      emoji: "💸",
-      bg: "linear-gradient(135deg, #06b6d4, #2563eb)",
-    },
-    {
-      id: "int-2",
-      name: "Lisa",
-      emoji: "🦋",
-      bg: "linear-gradient(135deg, #ec4899, #f59e0b)",
-    },
-    {
-      id: "int-3",
-      name: "Jisoo",
-      emoji: "🌹",
-      bg: "linear-gradient(135deg, #f43f5e, #8b5cf6)",
-    },
-    {
-      id: "int-4",
-      name: "Stitch",
-      emoji: "💙",
-      bg: "linear-gradient(135deg, #3b82f6, #06b6d4)",
-    },
-    {
-      id: "int-5",
-      name: "Sakamoto Days",
-      emoji: "🍜",
-      bg: "linear-gradient(135deg, #f97316, #ef4444)",
-    },
-  ],
   wallPhotos: [
     {
       id: "wall-1",
@@ -425,7 +286,6 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #1e1b4b, #4f46e5)",
       emoji: "🧋",
-      sticker: "✨",
       image: wall1Img,
     },
     {
@@ -436,7 +296,6 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #312e81, #9333ea)",
       emoji: "🛌",
-      sticker: "🦋",
       image: wall2Img,
     },
     {
@@ -447,7 +306,6 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #0f172a, #0ea5e9)",
       emoji: "🎧",
-      sticker: "🎀",
       image: wall3Img,
     },
     {
@@ -458,7 +316,6 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #4c1d95, #ec4899)",
       emoji: "💻",
-      sticker: "💖",
       image: wall4Img,
     },
   ],

@@ -4,7 +4,9 @@
    2. profile — Trang cá nhân (biểu tượng người dùng)
    ============================================================================ */
 
+// Thanh điều hướng cố định ở đáy màn hình, nhận trang đang mở (activeTab) và hàm đổi trang (onChangeTab)
 function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
+  // Danh sách 2 mục điều hướng chính
   const danhSachMuc = [
     {
       id: "home",

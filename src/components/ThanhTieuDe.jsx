@@ -17,8 +17,8 @@ const CHUC_NANG_CO_BAN = [
     id: "open-composer",
     icon: "✍️",
     ten: "Tạo bài viết mới",
-    moTa: "Đăng chữ, ảnh hoặc video lên Trang chủ",
-    tuKhoa: "dang bai tao bai viet moi anh video",
+    moTa: "Đăng chữ hoặc hình ảnh lên Trang chủ",
+    tuKhoa: "dang bai tao bai viet moi hinh anh chu",
   },
   {
     id: "go-profile",
@@ -31,8 +31,8 @@ const CHUC_NANG_CO_BAN = [
     id: "go-wall",
     icon: "🖼️",
     ten: "Tường kỷ niệm của tôi",
-    moTa: "Tải ảnh kỷ niệm, đổi nhãn dán và phóng to ảnh",
-    tuKhoa: "tuong ky niem my wall anh ky niem nhan dan",
+    moTa: "Tải ảnh kỷ niệm, xem phóng to và xóa ảnh",
+    tuKhoa: "tuong ky niem tuong ho so anh ky niem",
   },
   {
     id: "go-saved",
@@ -44,9 +44,9 @@ const CHUC_NANG_CO_BAN = [
   {
     id: "go-settings",
     icon: "⚙️",
-    ten: "Cài đặt & quyền riêng tư",
-    moTa: "Đổi nền trắng/đen, trạng thái hoạt động, khôi phục dữ liệu",
-    tuKhoa: "cai dat quyen rieng tu nen trang nen den sang toi khoi phuc du lieu",
+    ten: "Cài đặt",
+    moTa: "Đổi nền trắng/đen và khôi phục dữ liệu mẫu",
+    tuKhoa: "cai dat nen trang nen den sang toi khoi phuc du lieu",
   },
   {
     id: "toggle-theme",
@@ -57,6 +57,7 @@ const CHUC_NANG_CO_BAN = [
   },
 ];
 
+// Chuyển chuỗi tiếng Việt có dấu sang không dấu để tìm kiếm dễ hơn
 function boDauTiengViet(chuoi = "") {
   return chuoi
     .toLowerCase()
@@ -80,6 +81,7 @@ function ThanhTieuDe({
   const [moGoiY, setMoGoiY] = useState(false);
   const hopTimKiemRef = useRef(null);
 
+  // Đóng hộp gợi ý khi bấm chuột ra ngoài thanh tìm kiếm
   useEffect(() => {
     function xuLyBamNgoai(e) {
       if (
@@ -145,6 +147,7 @@ function ThanhTieuDe({
     ketQuaNguoiDung.length > 0 ||
     ketQuaBaiViet.length > 0;
 
+  // Gửi từ khóa tìm kiếm lên App.jsx khi nhấn Enter
   function xuLyGuiTimKiem(e) {
     e.preventDefault();
     if (!tuKhoaSach) return;
