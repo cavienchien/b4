@@ -1,15 +1,15 @@
 /* ============================================================================
    TỆP: src/components/ThanhDieuHuongDay.jsx — THANH ĐIỀU HƯỚNG 2 MỤC Ở ĐÁY MÀN HÌNH
-   1. home    — Trang chủ (biểu tượng ngôi nhà)
-   2. profile — Trang cá nhân (biểu tượng người dùng)
+   1. trangChu — Trang chủ (biểu tượng ngôi nhà)
+   2. caNhan   — Trang cá nhân (biểu tượng người dùng)
    ============================================================================ */
 
-// Thanh điều hướng cố định ở đáy màn hình, nhận trang đang mở (activeTab) và hàm đổi trang (onChangeTab)
-function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
+// Thanh điều hướng cố định ở đáy màn hình, nhận trang đang mở và hàm đổi trang
+function ThanhDieuHuongDay({ trangDangMo, khiChuyenTrang }) {
   // Danh sách 2 mục điều hướng chính
   const danhSachMuc = [
     {
-      id: "home",
+      ma: "trangChu",
       nhan: "Trang chủ",
       bieuTuong: (dangChon) => (
         <svg
@@ -28,7 +28,7 @@ function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
       ),
     },
     {
-      id: "profile",
+      ma: "caNhan",
       nhan: "Cá nhân",
       bieuTuong: (dangChon) => (
         <svg
@@ -64,13 +64,13 @@ function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
       <div className="ig-bottom-nav-inner">
         {/* Duyệt 2 nút (Trang chủ, Cá nhân) và tô đậm nút đang mở */}
         {danhSachMuc.map((muc) => {
-          const dangChon = activeTab === muc.id;
+          const dangChon = trangDangMo === muc.ma;
           return (
             <button
-              key={muc.id}
+              key={muc.ma}
               type="button"
               className={`ig-nav-item ${dangChon ? "active" : ""}`}
-              onClick={() => onChangeTab(muc.id)}
+              onClick={() => khiChuyenTrang(muc.ma)}
               title={muc.nhan}
               aria-current={dangChon ? "page" : undefined}
             >

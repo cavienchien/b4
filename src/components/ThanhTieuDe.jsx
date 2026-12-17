@@ -7,53 +7,53 @@ import { useEffect, useRef, useState } from "react";
 
 const CHUC_NANG_CO_BAN = [
   {
-    id: "go-home",
-    icon: "🏠",
+    ma: "ve-trang-chu",
+    bieuTuong: "🏠",
     ten: "Trang chủ · Bảng tin",
     moTa: "Xem danh sách bài viết mới nhất",
-    tuKhoa: "trang chu bang tin home feed bai viet",
+    tuKhoa: "trang chu bang tin bai viet",
   },
   {
-    id: "open-composer",
-    icon: "✍️",
+    ma: "mo-dang-bai",
+    bieuTuong: "✍️",
     ten: "Tạo bài viết mới",
     moTa: "Đăng chữ hoặc hình ảnh lên Trang chủ",
     tuKhoa: "dang bai tao bai viet moi hinh anh chu",
   },
   {
-    id: "go-profile",
-    icon: "👤",
+    ma: "mo-ca-nhan",
+    bieuTuong: "👤",
     ten: "Trang cá nhân của bạn",
     moTa: "Hồ sơ, đổi ảnh đại diện, sửa tên và trạng thái",
-    tuKhoa: "trang ca nhan ho so profile sua ho so avatar anh dai dien",
+    tuKhoa: "trang ca nhan ho so sua ho so anh dai dien",
   },
   {
-    id: "go-wall",
-    icon: "🖼️",
+    ma: "mo-tuong",
+    bieuTuong: "🖼️",
     ten: "Tường kỷ niệm của tôi",
     moTa: "Tải ảnh kỷ niệm, xem phóng to và xóa ảnh",
     tuKhoa: "tuong ky niem tuong ho so anh ky niem",
   },
   {
-    id: "go-saved",
-    icon: "🔖",
+    ma: "mo-da-luu",
+    bieuTuong: "🔖",
     ten: "Bài viết đã lưu",
     moTa: "Xem bộ sưu tập bài viết bạn đã lưu từ Trang chủ",
-    tuKhoa: "bai viet da luu luu bo suu tap saved",
+    tuKhoa: "bai viet da luu luu bo suu tap",
   },
   {
-    id: "go-settings",
-    icon: "⚙️",
+    ma: "mo-cai-dat",
+    bieuTuong: "⚙️",
     ten: "Cài đặt",
     moTa: "Đổi nền trắng/đen và khôi phục dữ liệu mẫu",
     tuKhoa: "cai dat nen trang nen den sang toi khoi phuc du lieu",
   },
   {
-    id: "toggle-theme",
-    icon: "🌗",
+    ma: "doi-giao-dien",
+    bieuTuong: "🌗",
     ten: "Chuyển nhanh Nền sáng / Nền tối",
     moTa: "Đổi ngay giữa vườn hoa ban ngày và ngôi nhà lên đèn ban đêm",
-    tuKhoa: "doi nen sang toi dark light ban dem len den giao dien",
+    tuKhoa: "doi nen sang toi ban dem len den giao dien",
   },
 ];
 
@@ -67,26 +67,26 @@ function boDauTiengViet(chuoi = "") {
 }
 
 function ThanhTieuDe({
-  profile,
-  friends = [],
-  posts = [],
-  searchQuery = "",
-  onSearchChange,
-  onSubmitSearch,
-  onRunFeature,
-  onOpenUserProfile,
-  onJumpToPost,
-  onGoHome,
+  hoSo,
+  danhSachNguoiDung = [],
+  danhSachBaiViet = [],
+  tuKhoaTim = "",
+  khiDoiTuKhoa,
+  khiGuiTimKiem,
+  khiChayChucNang,
+  khiMoTrangCaNhan,
+  khiCuonToiBaiViet,
+  khiVeTrangChu,
 }) {
   const [moGoiY, setMoGoiY] = useState(false);
   const hopTimKiemRef = useRef(null);
 
   // Đóng hộp gợi ý khi bấm chuột ra ngoài thanh tìm kiếm
   useEffect(() => {
-    function xuLyBamNgoai(e) {
+    function xuLyBamNgoai(suKien) {
       if (
         hopTimKiemRef.current &&
-        !hopTimKiemRef.current.contains(e.target)
+        !hopTimKiemRef.current.contains(suKien.target)
       ) {
         setMoGoiY(false);
       }
@@ -95,7 +95,7 @@ function ThanhTieuDe({
     return () => document.removeEventListener("mousedown", xuLyBamNgoai);
   }, []);
 
-  const tuKhoaSach = searchQuery.trim();
+  const tuKhoaSach = tuKhoaTim.trim();
   const tuKhoaKhongDau = boDauTiengViet(tuKhoaSach);
 
   // 1. Lọc chức năng cơ bản trong b4
@@ -108,36 +108,36 @@ function ThanhTieuDe({
       )
     : CHUC_NANG_CO_BAN.slice(0, 5);
 
-  // 2. Lọc người dùng (chính mình + bạn bè)
-  const danhSachNguoi = [
+  // 2. Lọc người dùng (chính mình + danh sách người dùng mẫu)
+  const tatCaNguoiDung = [
     {
-      id: "chau",
-      name: profile.name,
-      handle: profile.handle,
-      avatarImage: profile.avatarImage,
-      avatarText: profile.avatarText,
-      avatarBg: profile.avatarBg,
+      ma: "chau",
+      ten: hoSo.ten,
+      taiKhoan: hoSo.taiKhoan,
+      anhDaiDien: hoSo.anhDaiDien,
+      chuDaiDien: hoSo.chuDaiDien,
+      mauNen: hoSo.mauNen,
       laBan: true,
     },
-    ...friends,
+    ...danhSachNguoiDung,
   ];
 
   const ketQuaNguoiDung = tuKhoaKhongDau
-    ? danhSachNguoi.filter(
-        (u) =>
-          boDauTiengViet(u.name).includes(tuKhoaKhongDau) ||
-          boDauTiengViet(u.handle).includes(tuKhoaKhongDau)
+    ? tatCaNguoiDung.filter(
+        (nguoi) =>
+          boDauTiengViet(nguoi.ten).includes(tuKhoaKhongDau) ||
+          boDauTiengViet(nguoi.taiKhoan).includes(tuKhoaKhongDau)
       )
     : [];
 
-  // 3. Lọc bài viết
+  // 3. Lọc bài viết khớp từ khóa
   const ketQuaBaiViet = tuKhoaKhongDau
-    ? posts
+    ? danhSachBaiViet
         .filter(
-          (post) =>
-            boDauTiengViet(post.content || "").includes(tuKhoaKhongDau) ||
-            boDauTiengViet(post.author || "").includes(tuKhoaKhongDau) ||
-            boDauTiengViet(post.topic || "").includes(tuKhoaKhongDau)
+          (bai) =>
+            boDauTiengViet(bai.noiDung || "").includes(tuKhoaKhongDau) ||
+            boDauTiengViet(bai.tacGia || "").includes(tuKhoaKhongDau) ||
+            boDauTiengViet(bai.chuDe || "").includes(tuKhoaKhongDau)
         )
         .slice(0, 4)
     : [];
@@ -148,10 +148,10 @@ function ThanhTieuDe({
     ketQuaBaiViet.length > 0;
 
   // Gửi từ khóa tìm kiếm lên App.jsx khi nhấn Enter
-  function xuLyGuiTimKiem(e) {
-    e.preventDefault();
+  function xuLyGuiTimKiem(suKien) {
+    suKien.preventDefault();
     if (!tuKhoaSach) return;
-    onSubmitSearch(tuKhoaSach);
+    khiGuiTimKiem(tuKhoaSach);
     setMoGoiY(false);
   }
 
@@ -165,7 +165,7 @@ function ThanhTieuDe({
           className="ig-brand-btn"
           onClick={() => {
             setMoGoiY(false);
-            onGoHome();
+            khiVeTrangChu();
           }}
           title="Về Trang chủ MINI SPACE"
         >
@@ -201,25 +201,25 @@ function ThanhTieuDe({
             <input
               type="text"
               className="ig-top-search-input"
-              placeholder="Tìm chức năng, bài viết, bạn bè..."
-              value={searchQuery}
+              placeholder="Tìm chức năng, bài viết, người dùng..."
+              value={tuKhoaTim}
               onFocus={() => setMoGoiY(true)}
-              onChange={(e) => {
-                onSearchChange(e.target.value);
+              onChange={(suKien) => {
+                khiDoiTuKhoa(suKien.target.value);
                 setMoGoiY(true);
               }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setMoGoiY(false);
+              onKeyDown={(suKien) => {
+                if (suKien.key === "Escape") setMoGoiY(false);
               }}
               aria-label="Tìm kiếm trong MINI SPACE"
             />
 
             {/* Nút X xóa nhanh từ khóa vừa nhập */}
-            {searchQuery && (
+            {tuKhoaTim && (
               <button
                 type="button"
                 className="ig-top-search-clear"
-                onClick={() => onSearchChange("")}
+                onClick={() => khiDoiTuKhoa("")}
                 title="Xóa từ khóa tìm kiếm"
                 aria-label="Xóa từ khóa tìm kiếm"
               >
@@ -245,16 +245,16 @@ function ThanhTieuDe({
                       </span>
                       {ketQuaChucNang.map((cn) => (
                         <button
-                          key={cn.id}
+                          key={cn.ma}
                           type="button"
                           className="ig-search-result-btn"
                           onClick={() => {
-                            onRunFeature(cn.id);
+                            khiChayChucNang(cn.ma);
                             setMoGoiY(false);
                           }}
                         >
                           <span className="ig-search-result-badge">
-                            {cn.icon}
+                            {cn.bieuTuong}
                           </span>
                           <span className="ig-search-result-text">
                             <strong>{cn.ten}</strong>
@@ -271,35 +271,35 @@ function ThanhTieuDe({
                       <span className="ig-search-section-title">
                         Trang cá nhân & Người dùng
                       </span>
-                      {ketQuaNguoiDung.map((u) => (
+                      {ketQuaNguoiDung.map((nguoi) => (
                         <button
-                          key={u.id}
+                          key={nguoi.ma}
                           type="button"
                           className="ig-search-result-btn"
                           onClick={() => {
-                            onOpenUserProfile(u.id);
+                            khiMoTrangCaNhan(nguoi.ma);
                             setMoGoiY(false);
                           }}
                         >
-                          {u.avatarImage ? (
+                          {nguoi.anhDaiDien ? (
                             <img
-                              src={u.avatarImage}
-                              alt={u.name}
+                              src={nguoi.anhDaiDien}
+                              alt={nguoi.ten}
                               className="avatar-circle avatar-sm avatar-img"
                             />
                           ) : (
                             <span
                               className="avatar-circle avatar-sm"
-                              style={{ background: u.avatarBg }}
+                              style={{ background: nguoi.mauNen }}
                             >
-                              {u.avatarText}
+                              {nguoi.chuDaiDien}
                             </span>
                           )}
                           <span className="ig-search-result-text">
                             <strong>
-                              {u.name} {u.laBan ? "(Bạn)" : ""}
+                              {nguoi.ten} {nguoi.laBan ? "(Bạn)" : ""}
                             </strong>
-                            <small>{u.handle}</small>
+                            <small>{nguoi.taiKhoan}</small>
                           </span>
                         </button>
                       ))}
@@ -310,22 +310,22 @@ function ThanhTieuDe({
                   {ketQuaBaiViet.length > 0 && (
                     <div className="ig-search-section">
                       <span className="ig-search-section-title">Bài viết</span>
-                      {ketQuaBaiViet.map((post) => (
+                      {ketQuaBaiViet.map((bai) => (
                         <button
-                          key={post.id}
+                          key={bai.ma}
                           type="button"
                           className="ig-search-result-btn"
                           onClick={() => {
-                            onJumpToPost(post.id);
+                            khiCuonToiBaiViet(bai.ma);
                             setMoGoiY(false);
                           }}
                         >
                           <span className="ig-search-result-badge">📝</span>
                           <span className="ig-search-result-text">
                             <strong>
-                              {post.author} · {post.topic}
+                              {bai.tacGia} · {bai.chuDe}
                             </strong>
-                            <small>{post.content}</small>
+                            <small>{bai.noiDung}</small>
                           </span>
                         </button>
                       ))}
@@ -335,7 +335,7 @@ function ThanhTieuDe({
                         type="button"
                         className="ig-search-filter-all-btn"
                         onClick={() => {
-                          onSubmitSearch(tuKhoaSach);
+                          khiGuiTimKiem(tuKhoaSach);
                           setMoGoiY(false);
                         }}
                       >

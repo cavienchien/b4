@@ -1,6 +1,6 @@
 /* Chế độ nền trắng (mặc định) và nền đen (được chỉnh riêng trong Cài đặt Trang cá nhân) */
 :root,
-[data-theme="light"] {
+[data-theme="sang"] {
   color-scheme: light;
   --bg-page: #f7f4fb;
   --bg-card: rgba(255, 255, 255, 0.86);
@@ -23,7 +23,7 @@
   --radius-img: 14px;
 }
 
-[data-theme="dark"] {
+[data-theme="toi"] {
   color-scheme: dark;
   --bg-page: #0b0b16;
   --bg-card: rgba(18, 17, 28, 0.82);

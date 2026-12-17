@@ -9,76 +9,81 @@ import { useState } from "react";
 
 // Thẻ hiển thị 1 bài viết (chỉ gồm chữ + ảnh, thích 1 lần, bình luận 1 cấp)
 function TheBaiViet({
-  post,
-  isOwnPost,
-  onToggleLike,
-  onDoubleLike,
-  onToggleSave,
-  onAddComment,
-  onEditPost,
-  onDeletePost,
+  baiViet,
+  laBaiCuaToi,
+  khiThichBai,
+  khiNhanDupThich,
+  khiLuuBai,
+  khiThemBinhLuan,
+  khiSuaBai,
+  khiXoaBai,
 }) {
   const [hieuUngTim, setHieuUngTim] = useState(false);
   const [noiDungBinhLuan, setNoiDungBinhLuan] = useState("");
 
+  // Khi nhấp đúp vào ảnh: thích bài (tối đa 1 lần) và bật hiệu ứng tim bay
   function xuLyNhanDupAnh() {
-    onDoubleLike(post.id);
+    khiNhanDupThich(baiViet.ma);
     setHieuUngTim(true);
     setTimeout(() => setHieuUngTim(false), 650);
   }
 
-  function xuLyGuiBinhLuan(e) {
-    e.preventDefault();
+  // Gửi bình luận mới lên App.jsx rồi làm trống ô nhập
+  function xuLyGuiBinhLuan(suKien) {
+    suKien.preventDefault();
     if (!noiDungBinhLuan.trim()) return;
-    onAddComment(post.id, noiDungBinhLuan.trim());
+    khiThemBinhLuan(baiViet.ma, noiDungBinhLuan.trim());
     setNoiDungBinhLuan("");
   }
 
   return (
-    <article className="panel-card ig-post-card" id={`post-${post.id}`}>
+    <article
+      className="panel-card ig-post-card"
+      id={`bai-viet-${baiViet.ma}`}
+    >
       {/* Đầu bài viết: Ảnh đại diện + tên tác giả + giờ đăng */}
       <div className="ig-post-header">
         <div className="ig-author">
           <div className="fb-chat-avatar-wrap">
-            {post.avatarImage ? (
+            {baiViet.anhDaiDien ? (
               <img
-                src={post.avatarImage}
-                alt={post.author}
+                src={baiViet.anhDaiDien}
+                alt={baiViet.tacGia}
                 className="avatar-circle avatar-img"
               />
             ) : (
               <div
                 className="avatar-circle"
-                style={{ background: post.avatarBg }}
+                style={{ background: baiViet.mauNen }}
               >
-                {post.avatarText}
+                {baiViet.chuDaiDien}
               </div>
             )}
           </div>
           <div>
-            <strong>{post.author}</strong>
+            <strong>{baiViet.tacGia}</strong>
             <span className="ig-time">
-              {post.time}
-              {post.topic ? ` · ${post.topic}` : ""}
-              {post.edited ? " · Đã chỉnh sửa" : ""}
+              {baiViet.gioDang}
+              {baiViet.chuDe ? ` · ${baiViet.chuDe}` : ""}
+              {baiViet.daSua ? " · Đã chỉnh sửa" : ""}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Nội dung chữ */}
-      {post.content && <p className="post-body-text">{post.content}</p>}
+      {/* Nội dung chữ của bài viết */}
+      {baiViet.noiDung && <p className="post-body-text">{baiViet.noiDung}</p>}
 
-      {/* Hình ảnh bài viết (nếu có) */}
-      {post.image && (
+      {/* Hình ảnh bài viết (nếu có) — hỗ trợ nhấp đúp thả tim */}
+      {baiViet.hinhAnh && (
         <div
           className="ig-media-box"
           onDoubleClick={xuLyNhanDupAnh}
           title="Nhấp đúp vào ảnh để thích (tối đa 1 lần)"
         >
           <img
-            src={post.image}
-            alt={post.content || "Ảnh bài viết"}
+            src={baiViet.hinhAnh}
+            alt={baiViet.noiDung || "Ảnh bài viết"}
             className="ig-post-img"
           />
           {hieuUngTim && <span className="double-click-heart">❤️</span>}
@@ -88,9 +93,11 @@ function TheBaiViet({
       {/* Thống kê lượt thích & số bình luận */}
       <div className="fb-stats-row">
         <span className="fb-react-summary">
-          <span>❤️ {post.likes} lượt thích</span>
+          <span>❤️ {baiViet.luotThich} lượt thích</span>
         </span>
-        <span className="comment-count">{post.comments.length} bình luận</span>
+        <span className="comment-count">
+          {baiViet.binhLuan.length} bình luận
+        </span>
       </div>
 
       {/* Hàng nút tương tác: Thích (tối đa 1 lần), Sửa, Xóa, Lưu */}
@@ -99,9 +106,9 @@ function TheBaiViet({
           {/* Nút Thích: bấm để thích (+1) hoặc bấm lại để bỏ thích (-1) */}
           <button
             type="button"
-            className={`action-btn ${post.liked ? "reacted" : ""}`}
+            className={`action-btn ${baiViet.daThich ? "reacted" : ""}`}
             style={
-              post.liked
+              baiViet.daThich
                 ? {
                     color: "#e11d48",
                     borderColor: "#e11d4855",
@@ -109,22 +116,22 @@ function TheBaiViet({
                   }
                 : undefined
             }
-            onClick={() => onToggleLike(post.id)}
+            onClick={() => khiThichBai(baiViet.ma)}
             title={
-              post.liked
+              baiViet.daThich
                 ? "Bấm lại để bỏ thích (tối đa 1 lượt/bài)"
                 : "Bấm để thích bài viết này"
             }
           >
-            {post.liked ? "❤️ Đã thích" : "🤍 Thích"}
+            {baiViet.daThich ? "❤️ Đã thích" : "🤍 Thích"}
           </button>
 
           {/* Nút Sửa: chỉ hiện với bài viết do chính bạn đăng */}
-          {isOwnPost && (
+          {laBaiCuaToi && (
             <button
               type="button"
               className="action-btn"
-              onClick={() => onEditPost(post)}
+              onClick={() => khiSuaBai(baiViet)}
               title="Chỉnh sửa bài viết này"
             >
               ✏️ Sửa
@@ -135,7 +142,7 @@ function TheBaiViet({
           <button
             type="button"
             className="action-btn post-delete-btn"
-            onClick={() => onDeletePost(post.id)}
+            onClick={() => khiXoaBai(baiViet.ma)}
             title="Xóa bài viết này"
           >
             🗑️ Xóa
@@ -145,31 +152,31 @@ function TheBaiViet({
         {/* Nút Lưu bài viết vào mục Bài viết đã lưu ở Trang cá nhân */}
         <button
           type="button"
-          className={`action-btn ${post.saved ? "saved" : ""}`}
-          onClick={() => onToggleSave(post.id)}
+          className={`action-btn ${baiViet.daLuu ? "saved" : ""}`}
+          onClick={() => khiLuuBai(baiViet.ma)}
           title="Lưu bài viết vào Trang cá nhân"
         >
-          {post.saved ? "🔖 Đã lưu" : "🔖 Lưu"}
+          {baiViet.daLuu ? "🔖 Đã lưu" : "🔖 Lưu"}
         </button>
       </div>
 
       {/* Danh sách bình luận đơn giản */}
-      {post.comments.length > 0 && (
+      {baiViet.binhLuan.length > 0 && (
         <div className="fb-comment-tree">
-          {post.comments.map((cmt) => (
-            <div key={cmt.id} className="fb-comment-node">
+          {baiViet.binhLuan.map((mucBinhLuan) => (
+            <div key={mucBinhLuan.ma} className="fb-comment-node">
               <div className="fb-comment-row">
                 <div className="fb-cmt-avatar">
-                  {cmt.author.slice(0, 1).toUpperCase()}
+                  {mucBinhLuan.tacGia.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="fb-cmt-body">
                   <div className="fb-cmt-bubble">
-                    <strong>{cmt.author}</strong>
-                    <p>{cmt.text}</p>
+                    <strong>{mucBinhLuan.tacGia}</strong>
+                    <p>{mucBinhLuan.noiDung}</p>
                   </div>
-                  {cmt.time && (
+                  {mucBinhLuan.gioDang && (
                     <div className="fb-cmt-meta">
-                      <span>{cmt.time}</span>
+                      <span>{mucBinhLuan.gioDang}</span>
                     </div>
                   )}
                 </div>
@@ -185,7 +192,7 @@ function TheBaiViet({
           type="text"
           placeholder="Viết bình luận..."
           value={noiDungBinhLuan}
-          onChange={(e) => setNoiDungBinhLuan(e.target.value)}
+          onChange={(suKien) => setNoiDungBinhLuan(suKien.target.value)}
         />
         <button type="submit" className="btn-mini">
           Gửi
@@ -196,37 +203,37 @@ function TheBaiViet({
 }
 
 function BangTinTrangChu({
-  profile,
-  posts,
-  totalCount,
-  activeFilterLabel,
-  onClearFilter,
-  onOpenComposer,
-  onToggleLike,
-  onDoubleLike,
-  onToggleSave,
-  onAddComment,
-  onEditPost,
-  onDeletePost,
-  onRestorePosts,
+  hoSo,
+  danhSachBaiViet,
+  tongSoBai,
+  nhanBoLoc,
+  khiXoaBoLoc,
+  khiMoDangBai,
+  khiThichBai,
+  khiNhanDupThich,
+  khiLuuBai,
+  khiThemBinhLuan,
+  khiSuaBai,
+  khiXoaBai,
+  khiKhoiPhucBai,
 }) {
   return (
     <section className="feed-container">
       {/* 1. Thanh mở hộp đăng bài */}
       <div className="panel-card compact-composer-bar">
         <div className="fb-chat-avatar-wrap">
-          {profile.avatarImage ? (
+          {hoSo.anhDaiDien ? (
             <img
-              src={profile.avatarImage}
-              alt={profile.name}
+              src={hoSo.anhDaiDien}
+              alt={hoSo.ten}
               className="avatar-circle avatar-img"
             />
           ) : (
             <div
               className="avatar-circle"
-              style={{ background: profile.avatarBg }}
+              style={{ background: hoSo.mauNen }}
             >
-              {profile.avatarText}
+              {hoSo.chuDaiDien}
             </div>
           )}
         </div>
@@ -234,48 +241,48 @@ function BangTinTrangChu({
         <button
           type="button"
           className="compact-composer-trigger"
-          onClick={onOpenComposer}
+          onClick={khiMoDangBai}
         >
-          {profile.name} ơi, viết bài mới hoặc chia sẻ hình ảnh...
+          {hoSo.ten} ơi, viết bài mới hoặc chia sẻ hình ảnh...
         </button>
 
         <button
           type="button"
           className="btn-primary compact-post-btn"
-          onClick={onOpenComposer}
+          onClick={khiMoDangBai}
         >
           + Đăng
         </button>
       </div>
 
       {/* Thanh báo bộ lọc đang bật (khi tìm kiếm từ Thanh tiêu đề) */}
-      {activeFilterLabel && (
+      {nhanBoLoc && (
         <div className="panel-card filter-banner">
-          <span>{activeFilterLabel}</span>
-          <button type="button" className="btn-mini" onClick={onClearFilter}>
+          <span>{nhanBoLoc}</span>
+          <button type="button" className="btn-mini" onClick={khiXoaBoLoc}>
             ✕ Xóa bộ lọc
           </button>
         </div>
       )}
 
       {/* 2. Danh sách bài viết (hoặc thông báo trống + nút khôi phục mẫu) */}
-      {posts.length > 0 ? (
+      {danhSachBaiViet.length > 0 ? (
         <div className="post-list">
-          {posts.map((post) => (
+          {danhSachBaiViet.map((bai) => (
             <TheBaiViet
-              key={post.id}
-              post={post}
-              isOwnPost={
-                !post.authorId ||
-                post.authorId === "chau" ||
-                post.author === profile.name
+              key={bai.ma}
+              baiViet={bai}
+              laBaiCuaToi={
+                !bai.maTacGia ||
+                bai.maTacGia === "chau" ||
+                bai.tacGia === hoSo.ten
               }
-              onToggleLike={onToggleLike}
-              onDoubleLike={onDoubleLike}
-              onToggleSave={onToggleSave}
-              onAddComment={onAddComment}
-              onEditPost={onEditPost}
-              onDeletePost={onDeletePost}
+              khiThichBai={khiThichBai}
+              khiNhanDupThich={khiNhanDupThich}
+              khiLuuBai={khiLuuBai}
+              khiThemBinhLuan={khiThemBinhLuan}
+              khiSuaBai={khiSuaBai}
+              khiXoaBai={khiXoaBai}
             />
           ))}
         </div>
@@ -283,15 +290,15 @@ function BangTinTrangChu({
         /* Trạng thái khi danh sách bài viết đang rỗng */
         <div className="panel-card empty-box">
           <p>
-            {activeFilterLabel
+            {nhanBoLoc
               ? "Không tìm thấy bài viết nào khớp với bộ lọc hiện tại."
-              : `Hiện chưa có bài viết nào (${totalCount} bài).`}
+              : `Hiện chưa có bài viết nào (${tongSoBai} bài).`}
           </p>
-          {!activeFilterLabel && (
+          {!nhanBoLoc && (
             <button
               type="button"
               className="btn-primary"
-              onClick={onRestorePosts}
+              onClick={khiKhoiPhucBai}
             >
               ↺ Khôi phục lại danh sách bài viết mẫu
             </button>

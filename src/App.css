@@ -39,11 +39,11 @@
   filter: blur(1.2px) brightness(0.9) contrast(1.04);
 }
 
-[data-theme="dark"] .ambient-scene-layer.layer-day {
+[data-theme="toi"] .ambient-scene-layer.layer-day {
   opacity: 0;
 }
 
-[data-theme="dark"] .ambient-scene-layer.layer-night {
+[data-theme="toi"] .ambient-scene-layer.layer-night {
   opacity: 0.82;
 }
 
@@ -60,7 +60,7 @@
   transition: background 0.65s ease;
 }
 
-[data-theme="dark"] .ambient-scene-veil {
+[data-theme="toi"] .ambient-scene-veil {
   background: radial-gradient(
     ellipse 54% 96% at 50% 45%,
     rgba(11, 11, 20, 0.58) 0%,
@@ -336,10 +336,12 @@
   flex: 1;
 }
 
+.ig-main-container.tab-trangChu,
 .ig-main-container.tab-home {
   max-width: 780px;
 }
 
+.ig-main-container.tab-caiDat,
 .ig-main-container.tab-activity,
 .ig-main-container.tab-settings {
   max-width: 780px;

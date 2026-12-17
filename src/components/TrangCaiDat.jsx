@@ -5,18 +5,24 @@
    2. Khôi phục toàn bộ dữ liệu mẫu ban đầu
    ============================================================================ */
 
-function TrangCaiDat({ profile, theme, onChangeTheme, onResetData, onBack }) {
+function TrangCaiDat({
+  hoSo,
+  giaoDien,
+  khiDoiGiaoDien,
+  khiKhoiPhucDuLieu,
+  khiQuayLai,
+}) {
   return (
     <section className="settings-page">
       {/* Thanh đầu trang Cài đặt: nút quay lại Trang cá nhân + tên tài khoản */}
       <div className="panel-card settings-page-header">
-        <button type="button" className="btn-ghost" onClick={onBack}>
+        <button type="button" className="btn-ghost" onClick={khiQuayLai}>
           ← Trang cá nhân
         </button>
         <div>
           <h2 className="section-title">⚙️ Cài đặt</h2>
           <p className="section-sub">
-            Tài khoản {profile.name} ({profile.handle})
+            Tài khoản {hoSo.ten} ({hoSo.taiKhoan})
           </p>
         </div>
       </div>
@@ -33,9 +39,9 @@ function TrangCaiDat({ profile, theme, onChangeTheme, onResetData, onBack }) {
           <button
             type="button"
             className={`theme-choice-btn ${
-              theme === "light" ? "selected" : ""
+              giaoDien === "sang" ? "selected" : ""
             }`}
-            onClick={() => onChangeTheme("light")}
+            onClick={() => khiDoiGiaoDien("sang")}
           >
             <span className="theme-swatch light" />
             <div>
@@ -47,8 +53,10 @@ function TrangCaiDat({ profile, theme, onChangeTheme, onResetData, onBack }) {
           {/* Nút chuyển sang Nền đen */}
           <button
             type="button"
-            className={`theme-choice-btn ${theme === "dark" ? "selected" : ""}`}
-            onClick={() => onChangeTheme("dark")}
+            className={`theme-choice-btn ${
+              giaoDien === "toi" ? "selected" : ""
+            }`}
+            onClick={() => khiDoiGiaoDien("toi")}
           >
             <span className="theme-swatch dark" />
             <div>
@@ -65,7 +73,11 @@ function TrangCaiDat({ profile, theme, onChangeTheme, onResetData, onBack }) {
         <p className="settings-desc">
           Toàn bộ bài viết và hồ sơ đang được lưu trên bộ nhớ trình duyệt.
         </p>
-        <button type="button" className="reset-btn" onClick={onResetData}>
+        <button
+          type="button"
+          className="reset-btn"
+          onClick={khiKhoiPhucDuLieu}
+        >
           ↺ Khôi phục toàn bộ dữ liệu mẫu ban đầu
         </button>
       </div>

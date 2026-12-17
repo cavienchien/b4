@@ -6,40 +6,40 @@
    ============================================================================ */
 import { useState } from "react";
 
-function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
-  const [noiDung, setNoiDung] = useState(editingPost?.content || "");
-  const [hinhAnh, setHinhAnh] = useState(editingPost?.image || "");
+function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
+  const [noiDung, setNoiDung] = useState(baiDangSua?.noiDung || "");
+  const [hinhAnh, setHinhAnh] = useState(baiDangSua?.hinhAnh || "");
 
   // Đọc hình ảnh người dùng chọn từ máy tính thành chuỗi Base64 để hiển thị & lưu
-  function xuLyChonAnh(e) {
-    const tep = e.target.files?.[0];
+  function xuLyChonAnh(suKien) {
+    const tep = suKien.target.files?.[0];
     if (!tep) return;
     const boDoc = new FileReader();
     boDoc.onload = () => setHinhAnh(boDoc.result);
     boDoc.readAsDataURL(tep);
-    e.target.value = "";
+    suKien.target.value = "";
   }
 
-  // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback onSavePost
-  function xuLyGuiBai(e) {
-    e.preventDefault();
+  // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback khiLuuBai
+  function xuLyGuiBai(suKien) {
+    suKien.preventDefault();
     if (!noiDung.trim() && !hinhAnh) return;
 
-    onSavePost({
-      id: editingPost?.id || null,
-      content: noiDung.trim(),
-      image: hinhAnh,
+    khiLuuBai({
+      ma: baiDangSua?.ma || null,
+      noiDung: noiDung.trim(),
+      hinhAnh,
     });
-    onClose();
+    khiDong();
   }
 
   return (
     /* Lớp nền tối phủ màn hình — bấm ra ngoài để đóng hộp */
-    <div className="composer-backdrop" onClick={onClose}>
+    <div className="composer-backdrop" onClick={khiDong}>
       {/* Khung biểu mẫu đăng / chỉnh sửa (chặn nổi bọt để bấm bên trong không bị đóng) */}
       <form
         className="composer-modal"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(suKien) => suKien.stopPropagation()}
         onSubmit={xuLyGuiBai}
       >
         {/* Thanh đầu hộp: nút Hủy, tiêu đề và nút Đăng / Lưu */}
@@ -47,38 +47,38 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
           <button
             type="button"
             className="btn-link composer-cancel"
-            onClick={onClose}
+            onClick={khiDong}
           >
             Hủy
           </button>
           <strong>
-            {editingPost ? "Chỉnh sửa bài viết" : "Tạo bài viết mới"}
+            {baiDangSua ? "Chỉnh sửa bài viết" : "Tạo bài viết mới"}
           </strong>
           <button type="submit" className="btn-link composer-submit">
-            {editingPost ? "Lưu" : "Đăng"}
+            {baiDangSua ? "Lưu" : "Đăng"}
           </button>
         </div>
 
         <div className="composer-body">
           {/* Thông tin người đang đăng bài */}
           <div className="composer-author">
-            {profile.avatarImage ? (
+            {hoSo.anhDaiDien ? (
               <img
-                src={profile.avatarImage}
-                alt={profile.name}
+                src={hoSo.anhDaiDien}
+                alt={hoSo.ten}
                 className="avatar-circle avatar-img"
               />
             ) : (
               <div
                 className="avatar-circle"
-                style={{ background: profile.avatarBg }}
+                style={{ background: hoSo.mauNen }}
               >
-                {profile.avatarText}
+                {hoSo.chuDaiDien}
               </div>
             )}
             <div>
-              <strong>{profile.name}</strong>
-              <span>{profile.handle}</span>
+              <strong>{hoSo.ten}</strong>
+              <span>{hoSo.taiKhoan}</span>
             </div>
           </div>
 
@@ -87,7 +87,7 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             rows={4}
             placeholder="Bạn đang nghĩ gì? Nhập chữ hoặc chọn thêm hình ảnh..."
             value={noiDung}
-            onChange={(e) => setNoiDung(e.target.value)}
+            onChange={(suKien) => setNoiDung(suKien.target.value)}
             autoFocus
           />
 
