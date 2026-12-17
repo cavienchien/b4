@@ -1,9 +1,8 @@
 /* ============================================================================
    TỆP: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU CHO TRANG CHỦ & TRANG CÁ NHÂN
    - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Danh sách người dùng & Theo dõi/Bạn bè)
-   - [MỤC 2] INITIAL_STORIES (Tin nổi bật 24h)
-   - [MỤC 3] INITIAL_POSTS (12 bài viết đa chủ đề: chữ, ảnh, video ngắn)
-   - [MỤC 4] INITIAL_PROFILE (Thông tin hồ sơ CHÂU, tự bạch, sở thích, Tường kỷ niệm)
+   - [MỤC 2] INITIAL_POSTS (12 bài viết đa chủ đề: chữ, ảnh, video ngắn)
+   - [MỤC 3] INITIAL_PROFILE (Thông tin hồ sơ CHÂU, tự bạch, sở thích, Tường kỷ niệm)
    ============================================================================ */
 import post1Img from "../assets/images/post1.jpg";
 import post2Img from "../assets/images/post2.jpg";
@@ -19,8 +18,6 @@ import reel1A from "../assets/images/reel1_a.jpg";
 import reel1B from "../assets/images/reel1_b.jpg";
 import reel2A from "../assets/images/reel2_a.jpg";
 import reel2B from "../assets/images/reel2_b.jpg";
-import reel3A from "../assets/images/reel3_a.jpg";
-import reel3B from "../assets/images/reel3_b.jpg";
 
 // [MỤC 1] DANH SÁCH NGƯỜI DÙNG (hỗ trợ Theo dõi / Người theo dõi / Bạn bè)
 export const CLASS_FRIENDS = [
@@ -100,83 +97,7 @@ export const INITIAL_FOLLOWING_IDS = [
   "gia-huy",
 ];
 
-// [MỤC 2] TIN NỔI BẬT 24H
-export const INITIAL_STORIES = [
-  {
-    id: "story-chau",
-    authorId: "chau",
-    author: "Tin của bạn",
-    fullName: "CHÂU",
-    avatarText: "C",
-    avatarImage: avatarChauImg,
-    avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
-    time: "15 phút trước",
-    caption: "Học React mỗi ngày cùng MINI SPACE ✨",
-    mediaType: "ai-video",
-    frameA: reel3A,
-    frameB: reel3B,
-    effect: "sparkle",
-    music: "Nhạc học bài ngày nắng",
-  },
-  {
-    id: "story-1",
-    authorId: "minh-anh",
-    author: "Minh Anh",
-    fullName: "Nguyễn Minh Anh",
-    avatarText: "MA",
-    avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-    time: "32 phút trước",
-    caption: "Trời mưa ngoài cửa sổ + ly trà xanh nóng học bài ☕🌧️",
-    mediaType: "ai-video",
-    frameA: reel1A,
-    frameB: reel1B,
-    effect: "rain",
-    music: "Nhạc nhẹ đêm mưa",
-  },
-  {
-    id: "story-2",
-    authorId: "thu-ha",
-    author: "Thu Hà",
-    fullName: "Phạm Thu Hà",
-    avatarText: "TH",
-    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-    time: "1 giờ trước",
-    caption: "Hoàng hôn sân thượng hôm nay quá xịn luôn mọi người ơi 🌆💜",
-    mediaType: "ai-video",
-    frameA: reel2A,
-    frameB: reel2B,
-    effect: "sunset",
-    music: "Giai điệu chiều hoàng hôn",
-  },
-  {
-    id: "story-3",
-    authorId: "gia-huy",
-    author: "Gia Huy",
-    fullName: "Võ Gia Huy",
-    avatarText: "GH",
-    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
-    time: "2 giờ trước",
-    caption: "Học nhóm ngoài sân trường nắng đẹp cực kỳ 🚀",
-    mediaType: "image",
-    frameA: post5Img,
-    music: "Nhạc mộc sân trường",
-  },
-  {
-    id: "story-4",
-    authorId: "quoc-bao",
-    author: "Quốc Bảo",
-    fullName: "Trần Quốc Bảo",
-    avatarText: "QB",
-    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
-    time: "3 giờ trước",
-    caption: "Hoàn thành xong thành phần giao diện đầu tiên trong ngày 🧩",
-    mediaType: "image",
-    frameA: post2Img,
-    music: "Nhạc tập trung không lời",
-  },
-];
-
-// [MỤC 3] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Chữ, Ảnh, Video ngắn)
+// [MỤC 2] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Chữ, Ảnh, Video ngắn)
 export const INITIAL_POSTS = [
   {
     id: 1,
@@ -449,7 +370,7 @@ export const INITIAL_POSTS = [
   },
 ];
 
-// [MỤC 4] HỒ SƠ CÁ NHÂN (CHÂU)
+// [MỤC 3] HỒ SƠ CÁ NHÂN (CHÂU)
 export const INITIAL_PROFILE = {
   name: "CHÂU",
   handle: "@chaungocminhthu",

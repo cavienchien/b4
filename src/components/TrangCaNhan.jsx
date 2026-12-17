@@ -184,7 +184,7 @@ function TrangCaNhan({
       ? danhSachNguoiTheoDoi
       : danhSachBanBe;
 
-  // Nếu đang xem trang cá nhân của một người bạn (từ Tin 24h hoặc Tìm kiếm)
+  // Nếu đang xem trang cá nhân của một người bạn (mở từ Tìm kiếm)
   if (viewingFriend) {
     const dangTheoDoiBan = followingIds.includes(viewingFriend.id);
     return (

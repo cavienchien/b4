@@ -1,8 +1,8 @@
 /* ============================================================================
    TỆP: src/App.jsx — TRUNG TÂM ĐIỀU PHỐI ỨNG DỤNG MINI SPACE (b4)
-   Quản lý: Trang chủ, Trang cá nhân, Trang Cài đặt, Tìm kiếm, Tin 24h & Đồng bộ ảnh đại diện
+   Quản lý: Trang chủ, Trang cá nhân, Trang Cài đặt, Tìm kiếm & Đồng bộ ảnh đại diện
    ============================================================================ */
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import ThanhTieuDe from "./components/ThanhTieuDe";
 import ThanhDieuHuongDay from "./components/ThanhDieuHuongDay";
@@ -10,13 +10,11 @@ import BangTinTrangChu from "./components/BangTinTrangChu";
 import TrangCaNhan from "./components/TrangCaNhan";
 import TrangCaiDat from "./components/TrangCaiDat";
 import HopDangSuaBai from "./components/HopDangSuaBai";
-import TrinhXemStory from "./components/TrinhXemStory";
 import {
   CLASS_FRIENDS,
   INITIAL_FOLLOWING_IDS,
   INITIAL_POSTS,
   INITIAL_PROFILE,
-  INITIAL_STORIES,
 } from "./data/duLieuMau";
 import bgGardenDay from "./assets/images/bg-garden-day.jpg";
 import bgGardenNight from "./assets/images/bg-garden-night.jpg";
@@ -33,7 +31,6 @@ const STORAGE_KEYS = {
   POSTS: "mini_social_b4_posts_v3",
   PROFILE: "mini_social_b4_profile_v2",
   FOLLOWING: "mini_social_b4_following_v2",
-  LIKED_STORIES: "mini_social_b4_liked_stories_v2",
   SETTINGS: "mini_social_b4_settings_v2",
   THEME: "mini_social_b4_theme_v2",
 };
@@ -99,14 +96,6 @@ function App() {
   const [followingIds, setFollowingIds] = useState(() =>
     loadFromStorage(STORAGE_KEYS.FOLLOWING, INITIAL_FOLLOWING_IDS)
   );
-
-  // Tin nổi bật 24h (lưu trạng thái đã thả tim Story để ràng buộc tối đa 1 lượt/tin kể cả khi tải lại trang)
-  const [activeStoryIndex, setActiveStoryIndex] = useState(null);
-  const [viewedStoryIds, setViewedStoryIds] = useState([]);
-  const [likedStoryIds, setLikedStoryIds] = useState(() => {
-    const saved = loadFromStorage(STORAGE_KEYS.LIKED_STORIES, []);
-    return Array.isArray(saved) ? Array.from(new Set(saved)) : [];
-  });
 
   // Hộp đăng & chỉnh sửa bài viết
   const [composerOpen, setComposerOpen] = useState(false);
@@ -194,10 +183,6 @@ function App() {
     [followingIds]
   );
   useEffect(
-    () => saveToStorage(STORAGE_KEYS.LIKED_STORIES, likedStoryIds),
-    [likedStoryIds]
-  );
-  useEffect(
     () => saveToStorage(STORAGE_KEYS.SETTINGS, settings),
     [settings]
   );
@@ -206,7 +191,7 @@ function App() {
     document.title = `MINI SPACE - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Đồng bộ ảnh đại diện & tên mới NGAY LẬP TỨC sang Tin 24h và các bài viết của chính người dùng
+  // Đồng bộ ảnh đại diện & tên mới NGAY LẬP TỨC sang các bài viết của chính người dùng
   function handleUpdateProfile(nextProfile) {
     setProfile(nextProfile);
     setPosts((prev) =>
@@ -223,19 +208,6 @@ function App() {
       )
     );
   }
-
-  // Danh sách tin 24h luôn tự động đồng bộ ảnh đại diện & tên hiện tại của người dùng
-  const syncedStories = INITIAL_STORIES.map((tin) =>
-    tin.authorId === "chau"
-      ? {
-          ...tin,
-          fullName: profile.name,
-          avatarImage: profile.avatarImage || "",
-          avatarText: profile.avatarText,
-          avatarBg: profile.avatarBg,
-        }
-      : tin
-  );
 
   // Lưu bài viết mới hoặc lưu sau khi chỉnh sửa
   function handleSaveComposerPost(payload) {
@@ -424,23 +396,8 @@ function App() {
     );
   }
 
-  const handleMarkStoryViewed = useCallback((storyId) => {
-    setViewedStoryIds((prev) =>
-      prev.includes(storyId) ? prev : [...prev, storyId]
-    );
-  }, []);
-
-  function handleToggleLikeStory(storyId) {
-    setLikedStoryIds((prev) =>
-      prev.includes(storyId)
-        ? prev.filter((id) => id !== storyId)
-        : Array.from(new Set([...prev, storyId]))
-    );
-  }
-
-  // Mở Trang cá nhân từ Tin 24h hoặc từ Thanh tìm kiếm
+  // Mở Trang cá nhân từ Thanh tìm kiếm
   function handleOpenUserProfile(authorId) {
-    setActiveStoryIndex(null);
     if (!authorId || authorId === "chau") {
       setViewingFriendId(null);
     } else {
@@ -458,9 +415,6 @@ function App() {
     } else if (featureId === "open-composer") {
       setEditingPost(null);
       setComposerOpen(true);
-    } else if (featureId === "open-story") {
-      setActiveTab("home");
-      setActiveStoryIndex(0);
     } else if (featureId === "go-profile") {
       setViewingFriendId(null);
       setProfileSubTab("wall");
@@ -511,7 +465,6 @@ function App() {
     setPosts(INITIAL_POSTS);
     setProfile(INITIAL_PROFILE);
     setFollowingIds(INITIAL_FOLLOWING_IDS);
-    setLikedStoryIds([]);
     setSettings(INITIAL_SETTINGS);
     setTheme("light");
     setSearchQuery("");
@@ -577,8 +530,6 @@ function App() {
             profile={profile}
             posts={filteredPosts}
             friends={CLASS_FRIENDS}
-            stories={syncedStories}
-            viewedStoryIds={viewedStoryIds}
             showActivityStatus={settings.showActivityStatus}
             totalCount={posts.length}
             activeFilterLabel={activeFilterLabel}
@@ -590,7 +541,6 @@ function App() {
               setEditingPost(null);
               setComposerOpen(true);
             }}
-            onOpenStory={(idx) => setActiveStoryIndex(idx)}
             onReactPost={handleReactPost}
             onDoubleLike={handleDoubleLike}
             onToggleSave={handleToggleSavePost}
@@ -657,19 +607,6 @@ function App() {
             setEditingPost(null);
           }}
           onSavePost={handleSaveComposerPost}
-        />
-      )}
-
-      {/* Trình xem tin nổi bật 24h toàn màn hình */}
-      {activeStoryIndex !== null && (
-        <TrinhXemStory
-          stories={syncedStories}
-          startIndex={activeStoryIndex}
-          likedStoryIds={likedStoryIds}
-          onToggleLikeStory={handleToggleLikeStory}
-          onOpenProfile={handleOpenUserProfile}
-          onMarkViewed={handleMarkStoryViewed}
-          onClose={() => setActiveStoryIndex(null)}
         />
       )}
     </div>

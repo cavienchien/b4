@@ -5,8 +5,7 @@
    - TheBaiViet     : Thẻ hiển thị 1 bài viết (nội dung, ảnh/video, 5 cảm xúc
                       ràng buộc 1 lần, nút Sửa + Xóa ở góc trái dưới, Lưu ở góc phải,
                       và cây bình luận trả lời nhiều cấp)
-   - BangTinTrangChu: Gồm (1) Thanh tin nổi bật 24h, (2) Thanh đăng bài nhỏ gọn,
-                      (3) Danh sách bài viết
+   - BangTinTrangChu: Gồm (1) Thanh đăng bài nhỏ gọn, (2) Danh sách bài viết
    ============================================================================ */
 import { useEffect, useState } from "react";
 
@@ -395,14 +394,11 @@ function BangTinTrangChu({
   profile,
   posts,
   friends,
-  stories,
-  viewedStoryIds,
   showActivityStatus,
   totalCount,
   activeFilterLabel,
   onClearFilter,
   onOpenComposer,
-  onOpenStory,
   onReactPost,
   onDoubleLike,
   onToggleSave,
@@ -414,49 +410,7 @@ function BangTinTrangChu({
 }) {
   return (
     <section className="feed-container">
-      {/* 1. Thanh tin nổi bật 24h */}
-      <div className="panel-card ig-stories-strip">
-        {stories.map((tin, idx) => {
-          const daXem = viewedStoryIds.includes(tin.id);
-          const banBeObj = friends.find((f) => f.id === tin.authorId);
-          const hienChamXanh =
-            showActivityStatus &&
-            (tin.authorId === "chau" || Boolean(banBeObj?.online));
-
-          return (
-            <button
-              key={tin.id}
-              type="button"
-              className={`ig-story-btn ${daXem ? "viewed" : ""}`}
-              onClick={() => onOpenStory(idx)}
-              title={`Xem tin của ${tin.fullName}`}
-            >
-              <div className="ig-story-ring">
-                <div className="ig-story-avatar-inner">
-                  {tin.avatarImage ? (
-                    <img
-                      src={tin.avatarImage}
-                      alt={tin.author}
-                      className="avatar-circle avatar-lg avatar-img"
-                    />
-                  ) : (
-                    <div
-                      className="avatar-circle avatar-lg"
-                      style={{ background: tin.avatarBg }}
-                    >
-                      {tin.avatarText}
-                    </div>
-                  )}
-                </div>
-                {hienChamXanh && <span className="story-online-dot" />}
-              </div>
-              <span className="ig-story-label">{tin.author}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 2. Thanh đăng bài nhỏ gọn */}
+      {/* 1. Thanh đăng bài nhỏ gọn */}
       <div className="panel-card compact-composer-bar">
         <div className="fb-chat-avatar-wrap">
           {profile.avatarImage ? (
@@ -503,7 +457,7 @@ function BangTinTrangChu({
         </div>
       )}
 
-      {/* 3. Danh sách bài viết đa chủ đề */}
+      {/* 2. Danh sách bài viết đa chủ đề */}
       {posts.length > 0 ? (
         <div className="post-list">
           {posts.map((post) => (

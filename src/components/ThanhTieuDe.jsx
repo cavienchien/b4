@@ -10,7 +10,7 @@ const CHUC_NANG_CO_BAN = [
     id: "go-home",
     icon: "🏠",
     ten: "Trang chủ · Bảng tin",
-    moTa: "Xem tin 24h và danh sách bài viết",
+    moTa: "Xem danh sách bài viết mới nhất",
     tuKhoa: "trang chu bang tin home feed bai viet",
   },
   {
@@ -19,13 +19,6 @@ const CHUC_NANG_CO_BAN = [
     ten: "Tạo bài viết mới",
     moTa: "Đăng chữ, ảnh hoặc video lên Trang chủ",
     tuKhoa: "dang bai tao bai viet moi anh video",
-  },
-  {
-    id: "open-story",
-    icon: "✨",
-    ten: "Xem tin nổi bật 24h",
-    moTa: "Mở trình xem tin của bạn và bạn bè",
-    tuKhoa: "story tin noi bat tin 24h tin cua ban",
   },
   {
     id: "go-profile",
