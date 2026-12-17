@@ -2,7 +2,7 @@
    TỆP: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU CHO TRANG CHỦ & TRANG CÁ NHÂN
    - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Danh sách người dùng & Theo dõi/Bạn bè)
    - [MỤC 2] INITIAL_STORIES (Tin nổi bật 24h)
-   - [MỤC 3] INITIAL_POSTS (12 bài viết đa chủ đề: ảnh, video ngắn, ghi âm, thẻ #)
+   - [MỤC 3] INITIAL_POSTS (12 bài viết đa chủ đề: chữ, ảnh, video ngắn)
    - [MỤC 4] INITIAL_PROFILE (Thông tin hồ sơ CHÂU, tự bạch, sở thích, Tường kỷ niệm)
    ============================================================================ */
 import post1Img from "../assets/images/post1.jpg";
@@ -111,7 +111,7 @@ export const INITIAL_STORIES = [
     avatarImage: avatarChauImg,
     avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
     time: "15 phút trước",
-    caption: "Học React mỗi ngày cùng MINI SPACE ✨ #MiniSpace",
+    caption: "Học React mỗi ngày cùng MINI SPACE ✨",
     mediaType: "ai-video",
     frameA: reel3A,
     frameB: reel3B,
@@ -176,7 +176,7 @@ export const INITIAL_STORIES = [
   },
 ];
 
-// [MỤC 3] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Ảnh, Video ngắn, Ghi âm, Thẻ #)
+// [MỤC 3] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Chữ, Ảnh, Video ngắn)
 export const INITIAL_POSTS = [
   {
     id: 1,
@@ -188,7 +188,6 @@ export const INITIAL_POSTS = [
     topic: "Lập trình",
     content:
       "Hôm nay bắt đầu học React + Vite! Cảm giác chia nhỏ từng phần giao diện rồi ghép lại thật sự rất cuốn.",
-    hashtags: ["#React", "#Vite", "#LapTrinhWeb"],
     likes: 14,
     myReaction: "",
     reactionSummary: ["❤️", "👍"],
@@ -221,7 +220,6 @@ export const INITIAL_POSTS = [
     topic: "Video ngắn",
     content:
       "Quay nhanh đoạn video hoàng hôn chuyển tím trên sân thượng sau giờ học. Mọi người bấm vào xem thử nha ✨",
-    hashtags: ["#HoangHon", "#ThuGian", "#VideoNgan"],
     likes: 27,
     myReaction: "",
     reactionSummary: ["❤️", "😮"],
@@ -252,7 +250,6 @@ export const INITIAL_POSTS = [
     topic: "Thiết kế giao diện",
     content:
       "Mình vừa tạo thành phần đầu tiên và thử phối tông màu dịu nhẹ cho giao diện. Trông tối giản mà dễ nhìn hẳn!",
-    hashtags: ["#ThietKe", "#GiaoDien", "#LapTrinhWeb"],
     likes: 11,
     myReaction: "",
     reactionSummary: ["👍", "❤️"],
@@ -275,28 +272,20 @@ export const INITIAL_POSTS = [
     avatarText: "NL",
     avatarBg: "linear-gradient(135deg, #f43f5e, #fb923c)",
     time: "09:50",
-    topic: "Ghi âm",
+    topic: "Học tập",
     content:
-      "Gửi nhanh một đoạn ghi âm 15 giây chia sẻ bí quyết ôn bài không buồn ngủ nè 🎙️",
-    hashtags: ["#GhiAm", "#ChiaSe", "#HocTap"],
+      "Chia sẻ bí quyết ôn bài không buồn ngủ của mình: học 25 phút nghỉ 5 phút, uống thêm một ly trà sữa ít đường và bật nhạc không lời nhẹ nhàng, đảm bảo tỉnh táo 100% luôn! ✨",
     likes: 19,
     myReaction: "",
     reactionSummary: ["😆", "❤️"],
     saved: false,
     image: "",
-    voiceNote: {
-      duration: "0:15",
-      label: "Bí quyết làm bài đúng hạn tỉnh táo 100%",
-      script:
-        "Xin chào cả lớp nha! Bí quyết học bài không buồn ngủ của mình là học 25 phút nghỉ 5 phút, uống thêm một ly trà sữa ít đường và bật nhạc không lời nhẹ nhàng, đảm bảo tỉnh táo 100% luôn!",
-      audioUrl: "",
-    },
     comments: [
       {
         id: 401,
         author: "Phạm Thu Hà",
         time: "09:55",
-        text: "Giọng dễ thương quá trời, áp dụng liền!",
+        text: "Mẹo hay quá trời, áp dụng liền!",
         replies: [],
       },
     ],
@@ -311,7 +300,6 @@ export const INITIAL_POSTS = [
     topic: "Cà phê",
     content:
       "Truyền dữ liệu giữa các thành phần giúp tái sử dụng giao diện siêu gọn. Sáng nay ra quán quen làm ly bạc xỉu ngồi làm hết bài thực hành.",
-    hashtags: ["#CafeHocBai", "#HocTap", "#ThuGian"],
     likes: 9,
     myReaction: "",
     reactionSummary: ["👍", "❤️"],
@@ -329,7 +317,6 @@ export const INITIAL_POSTS = [
     topic: "Video ngắn",
     content:
       "Đêm mưa ngồi làm bài bên cửa sổ nghe tiếng mưa rơi nhẹ cực kỳ tập trung 🌧️💻",
-    hashtags: ["#DemMua", "#NhatKyHocTap", "#ThuGian"],
     likes: 31,
     myReaction: "",
     reactionSummary: ["❤️", "😮"],
@@ -352,7 +339,6 @@ export const INITIAL_POSTS = [
     topic: "Góc học tập",
     content:
       "Trạng thái thay đổi, giao diện cập nhật tức thì! Dọn lại góc bàn học tông hồng tím cho có thêm động lực.",
-    hashtags: ["#GocHocTap", "#React", "#TrangTri"],
     likes: 22,
     myReaction: "",
     reactionSummary: ["❤️", "😮"],
@@ -378,7 +364,6 @@ export const INITIAL_POSTS = [
     topic: "Hoạt động lớp",
     content:
       "Cùng xây dựng MINI SPACE với cả lớp ngoài sân trường nắng đẹp nào!",
-    hashtags: ["#LamViecNhom", "#MiniSpace", "#SinhVienCNTT"],
     likes: 16,
     myReaction: "",
     reactionSummary: ["👍", "😆"],
@@ -404,7 +389,6 @@ export const INITIAL_POSTS = [
     topic: "Ẩm thực",
     content:
       "Tự thưởng ly trà sữa trân châu đường đen đủ vị sau khi sửa xong lỗi giao diện 🧋✨",
-    hashtags: ["#TraSua", "#AmThuc", "#SuaLoi"],
     likes: 25,
     myReaction: "",
     reactionSummary: ["❤️", "😆"],
@@ -422,7 +406,6 @@ export const INITIAL_POSTS = [
     topic: "Âm nhạc",
     content:
       "Đeo tai nghe bật danh sách nhạc nhẹ cuối chiều. Ai có bài nhạc học bài hay gợi ý dưới bình luận với!",
-    hashtags: ["#AmNhac", "#NhacNhe", "#GocThuGian"],
     likes: 13,
     myReaction: "",
     reactionSummary: ["❤️", "👍"],
@@ -440,7 +423,6 @@ export const INITIAL_POSTS = [
     topic: "Thư giãn",
     content:
       "Cuối tuần sạc lại năng lượng trong căn phòng đầy ánh đèn dây ấm áp. Thứ Hai chiến tiếp đồ án!",
-    hashtags: ["#CuoiTuan", "#ThuGian", "#NangLuong"],
     likes: 18,
     myReaction: "",
     reactionSummary: ["❤️", "😮"],
@@ -458,7 +440,6 @@ export const INITIAL_POSTS = [
     topic: "Động lực",
     content:
       "Góc học khuya cùng đèn mặt trăng và tách ca cao nóng. Chúc cả lớp hoàn thành bài thật xuất sắc 🌙🚀",
-    hashtags: ["#DongLucHocTap", "#HocKhuya", "#MiniSpace"],
     likes: 29,
     myReaction: "",
     reactionSummary: ["❤️", "👍"],

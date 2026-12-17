@@ -30,7 +30,7 @@ const REACTION_EMOJI_MAP = {
 };
 
 const STORAGE_KEYS = {
-  POSTS: "mini_social_b4_posts_v2",
+  POSTS: "mini_social_b4_posts_v3",
   PROFILE: "mini_social_b4_profile_v2",
   FOLLOWING: "mini_social_b4_following_v2",
   LIKED_STORIES: "mini_social_b4_liked_stories_v2",
@@ -137,15 +137,10 @@ function App() {
         const nextImg = isUserImg ? post.image : sample.image;
         const nextA = sample.videoFrameA || post.videoFrameA;
         const nextB = sample.videoFrameB || post.videoFrameB;
-        const nextVoice =
-          sample.voiceNote && post.voiceNote && !post.voiceNote.script
-            ? { ...post.voiceNote, script: sample.voiceNote.script }
-            : post.voiceNote;
         if (
           nextImg !== post.image ||
           nextA !== post.videoFrameA ||
-          nextB !== post.videoFrameB ||
-          nextVoice !== post.voiceNote
+          nextB !== post.videoFrameB
         ) {
           changed = true;
           return {
@@ -153,7 +148,6 @@ function App() {
             image: nextImg,
             videoFrameA: nextA,
             videoFrameB: nextB,
-            voiceNote: nextVoice,
           };
         }
         return post;
@@ -252,11 +246,9 @@ function App() {
             ? {
                 ...post,
                 content: payload.content,
-                hashtags: payload.hashtags,
                 image: payload.image,
                 videoUrl: payload.videoUrl,
                 photoFilter: payload.photoFilter,
-                voiceNote: payload.voiceNote,
                 edited: true,
               }
             : post
@@ -273,13 +265,8 @@ function App() {
       avatarImage: profile.avatarImage || "",
       avatarBg: profile.avatarBg,
       time: getCurrentTime(),
-      topic: payload.voiceNote
-        ? "Ghi âm"
-        : payload.videoUrl
-        ? "Video"
-        : "Bài mới",
+      topic: payload.videoUrl ? "Video" : "Bài mới",
       content: payload.content,
-      hashtags: payload.hashtags || [],
       baseLikes: 0,
       likes: 0,
       myReaction: "",
@@ -288,7 +275,6 @@ function App() {
       image: payload.image || "",
       videoUrl: payload.videoUrl || "",
       photoFilter: payload.photoFilter || "none",
-      voiceNote: payload.voiceNote || null,
       comments: [],
     };
     setPosts((prev) => [newPost, ...prev]);
@@ -510,12 +496,6 @@ function App() {
     setActiveTab("home");
   }
 
-  function handleClickHashtag(tag) {
-    setSearchQuery(tag);
-    setActiveSearchFilter(tag);
-    setActiveTab("home");
-  }
-
   function handleChangeTab(nextTab) {
     if (nextTab === "profile") {
       setViewingFriendId(null);
@@ -543,11 +523,7 @@ function App() {
   const filteredPosts = activeSearchFilter
     ? posts.filter((post) => {
         const q = boDauTiengViet(activeSearchFilter);
-        const tagMatch = (post.hashtags || []).some((t) =>
-          boDauTiengViet(t).includes(q)
-        );
         return (
-          tagMatch ||
           boDauTiengViet(post.content || "").includes(q) ||
           boDauTiengViet(post.author || "").includes(q) ||
           boDauTiengViet(post.topic || "").includes(q)
@@ -556,9 +532,7 @@ function App() {
     : posts;
 
   const activeFilterLabel = activeSearchFilter
-    ? activeSearchFilter.startsWith("#")
-      ? `Đang lọc theo thẻ: ${activeSearchFilter}`
-      : `Đang lọc theo từ khóa: "${activeSearchFilter}"`
+    ? `Đang lọc theo từ khóa: "${activeSearchFilter}"`
     : "";
 
   const viewingFriend = viewingFriendId
@@ -628,7 +602,6 @@ function App() {
             }}
             onDeletePost={handleDeletePost}
             onRestorePosts={() => setPosts(INITIAL_POSTS)}
-            onClickHashtag={handleClickHashtag}
           />
         )}
 

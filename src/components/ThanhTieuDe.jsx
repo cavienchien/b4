@@ -1,7 +1,7 @@
 /* ============================================================================
    TỆP: src/components/ThanhTieuDe.jsx — THANH TIÊU ĐỀ PHÍA TRÊN CỦA MINI SPACE
    - Bên trái: Biểu tượng, tên ứng dụng MINI SPACE và thông tin sinh viên
-   - Bên phải: Thanh tìm kiếm thông minh tìm chức năng cơ bản, người dùng, bài viết & #thẻ trong b4
+   - Bên phải: Thanh tìm kiếm thông minh tìm chức năng cơ bản, người dùng & bài viết trong b4
    ============================================================================ */
 import { useEffect, useRef, useState } from "react";
 
@@ -17,8 +17,8 @@ const CHUC_NANG_CO_BAN = [
     id: "open-composer",
     icon: "✍️",
     ten: "Tạo bài viết mới",
-    moTa: "Đăng chữ, ảnh/video, ghi âm hoặc #thẻ",
-    tuKhoa: "dang bai tao bai viet moi ghi am anh video",
+    moTa: "Đăng chữ, ảnh hoặc video lên Trang chủ",
+    tuKhoa: "dang bai tao bai viet moi anh video",
   },
   {
     id: "open-story",
@@ -135,20 +135,15 @@ function ThanhTieuDe({
       )
     : [];
 
-  // 3. Lọc bài viết & #thẻ
+  // 3. Lọc bài viết
   const ketQuaBaiViet = tuKhoaKhongDau
     ? posts
-        .filter((post) => {
-          const khopThe = (post.hashtags || []).some((t) =>
-            boDauTiengViet(t).includes(tuKhoaKhongDau)
-          );
-          return (
+        .filter(
+          (post) =>
             boDauTiengViet(post.content || "").includes(tuKhoaKhongDau) ||
             boDauTiengViet(post.author || "").includes(tuKhoaKhongDau) ||
-            boDauTiengViet(post.topic || "").includes(tuKhoaKhongDau) ||
-            khopThe
-          );
-        })
+            boDauTiengViet(post.topic || "").includes(tuKhoaKhongDau)
+        )
         .slice(0, 4)
     : [];
 
@@ -185,7 +180,7 @@ function ThanhTieuDe({
           </span>
         </button>
 
-        {/* Thanh tìm kiếm chức năng, người dùng, bài viết & #thẻ ngay trên thanh tiêu đề */}
+        {/* Thanh tìm kiếm chức năng, người dùng & bài viết ngay trên thanh tiêu đề */}
         <div className="ig-top-search-wrap" ref={hopTimKiemRef}>
           <form className="ig-top-search-form" onSubmit={xuLyGuiTimKiem}>
             <span className="ig-top-search-icon" aria-hidden="true">
@@ -207,7 +202,7 @@ function ThanhTieuDe({
             <input
               type="text"
               className="ig-top-search-input"
-              placeholder="Tìm chức năng, bài viết, #thẻ, bạn bè..."
+              placeholder="Tìm chức năng, bài viết, bạn bè..."
               value={searchQuery}
               onFocus={() => setMoGoiY(true)}
               onChange={(e) => {
@@ -310,9 +305,7 @@ function ThanhTieuDe({
 
                   {ketQuaBaiViet.length > 0 && (
                     <div className="ig-search-section">
-                      <span className="ig-search-section-title">
-                        Bài viết & Thẻ #
-                      </span>
+                      <span className="ig-search-section-title">Bài viết</span>
                       {ketQuaBaiViet.map((post) => (
                         <button
                           key={post.id}

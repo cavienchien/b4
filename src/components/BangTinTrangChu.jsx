@@ -1,15 +1,14 @@
 /* ============================================================================
    TỆP: src/components/BangTinTrangChu.jsx — TRANG CHỦ BẢNG TIN MINI SPACE
    Mục lục nhanh:
-   - TrinhPhatGhiAm : Khung phát ghi âm giọng nói trên bài viết
    - KhungVideoAi   : Khung phát video ngắn chuyển cảnh trực tiếp trên bảng tin
-   - TheBaiViet     : Thẻ hiển thị 1 bài viết (nội dung, thẻ #, ảnh/video, 5 cảm xúc
+   - TheBaiViet     : Thẻ hiển thị 1 bài viết (nội dung, ảnh/video, 5 cảm xúc
                       ràng buộc 1 lần, nút Sửa + Xóa ở góc trái dưới, Lưu ở góc phải,
                       và cây bình luận trả lời nhiều cấp)
    - BangTinTrangChu: Gồm (1) Thanh tin nổi bật 24h, (2) Thanh đăng bài nhỏ gọn,
                       (3) Danh sách bài viết
    ============================================================================ */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const DANH_SACH_CAM_XUC = [
   { id: "like", emoji: "👍", nhan: "Thích", mau: "#2563eb" },
@@ -26,137 +25,6 @@ const BO_LOC_ANH = {
   bw: "grayscale(1) contrast(1.12)",
   vivid: "saturate(1.45) contrast(1.08)",
 };
-
-// Tạo âm báo nhẹ khi phát ghi âm mẫu
-function phatAmThanhNhe() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const tanSo = [523.25, 659.25, 783.99];
-    tanSo.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, ctx.currentTime + idx * 0.14);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        ctx.currentTime + idx * 0.14 + 0.35
-      );
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.14);
-      osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
-    });
-  } catch {
-    // Bỏ qua nếu trình duyệt chặn phát âm thanh
-  }
-}
-
-// Khung phát ghi âm giọng nói trên bài viết
-function TrinhPhatGhiAm({ voiceNote }) {
-  const [dangPhat, setDangPhat] = useState(false);
-  const theAmThanhRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  function xuLyBatTatPhat() {
-    if (voiceNote.audioUrl && theAmThanhRef.current) {
-      if (dangPhat) {
-        theAmThanhRef.current.pause();
-        setDangPhat(false);
-      } else {
-        theAmThanhRef.current.play().catch(() => {});
-        setDangPhat(true);
-      }
-      return;
-    }
-
-    if (dangPhat) {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      setDangPhat(false);
-      return;
-    }
-
-    const loiDoc =
-      voiceNote.script ||
-      voiceNote.label ||
-      "Xin chào các bạn trên MINI SPACE!";
-
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const cauDoc = new SpeechSynthesisUtterance(loiDoc);
-      cauDoc.lang = "vi-VN";
-      cauDoc.rate = 1.02;
-
-      const danhSachGiong = window.speechSynthesis.getVoices();
-      const giongViet = danhSachGiong.find((v) =>
-        v.lang.toLowerCase().startsWith("vi")
-      );
-      if (giongViet) cauDoc.voice = giongViet;
-
-      cauDoc.onend = () => setDangPhat(false);
-      cauDoc.onerror = () => setDangPhat(false);
-
-      setDangPhat(true);
-      phatAmThanhNhe();
-      window.speechSynthesis.speak(cauDoc);
-    } else {
-      phatAmThanhNhe();
-      setDangPhat(true);
-      setTimeout(() => setDangPhat(false), 4000);
-    }
-  }
-
-  return (
-    <div className="threads-voice-wrap">
-      <div className="threads-voice-player">
-        <button
-          type="button"
-          className="voice-play-circle"
-          onClick={xuLyBatTatPhat}
-          title={dangPhat ? "Dừng phát" : "Bấm để nghe âm thanh"}
-        >
-          {dangPhat ? "❚❚" : "▶"}
-        </button>
-        <div className="voice-player-mid">
-          <strong>🎙️ {voiceNote.label || "Ghi âm giọng nói"}</strong>
-          <div className={`voice-bars ${dangPhat ? "playing" : ""}`}>
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-        <span className="voice-duration-pill">
-          {dangPhat ? "🔊 Đang phát" : voiceNote.duration}
-        </span>
-        {voiceNote.audioUrl && (
-          <audio
-            ref={theAmThanhRef}
-            src={voiceNote.audioUrl}
-            onEnded={() => setDangPhat(false)}
-          />
-        )}
-      </div>
-
-      {dangPhat && voiceNote.script && (
-        <p className="voice-live-subtitle">🔊 "{voiceNote.script}"</p>
-      )}
-    </div>
-  );
-}
 
 // Khung phát video ngắn chuyển cảnh trực tiếp trên Bảng tin
 function KhungVideoAi({ post, onDoubleClick }) {
@@ -216,7 +84,6 @@ function TheBaiViet({
   onAddReply,
   onEditPost,
   onDeletePost,
-  onClickHashtag,
 }) {
   const [hieuUngTim, setHieuUngTim] = useState(false);
   const [moBangCamXuc, setMoBangCamXuc] = useState(false);
@@ -300,26 +167,6 @@ function TheBaiViet({
 
       {/* Nội dung bài viết */}
       {post.content && <p className="post-body-text">{post.content}</p>}
-
-      {/* Danh sách thẻ # bấm để lọc trực tiếp */}
-      {post.hashtags && post.hashtags.length > 0 && (
-        <div className="post-hashtags-row">
-          {post.hashtags.map((the) => (
-            <button
-              key={the}
-              type="button"
-              className="post-hashtag-btn"
-              onClick={() => onClickHashtag(the)}
-              title={`Lọc bài viết theo ${the}`}
-            >
-              {the}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Ghi âm giọng nói */}
-      {post.voiceNote && <TrinhPhatGhiAm voiceNote={post.voiceNote} />}
 
       {/* Video tải từ máy / Video ngắn chuyển cảnh / Ảnh bài viết */}
       {post.videoUrl ? (
@@ -564,7 +411,6 @@ function BangTinTrangChu({
   onEditPost,
   onDeletePost,
   onRestorePosts,
-  onClickHashtag,
 }) {
   return (
     <section className="feed-container">
@@ -635,7 +481,7 @@ function BangTinTrangChu({
           className="compact-composer-trigger"
           onClick={onOpenComposer}
         >
-          {profile.name} ơi, tạo bài viết, ảnh/video, 🎙️ ghi âm hoặc #thẻ...
+          {profile.name} ơi, tạo bài viết hoặc chia sẻ ảnh/video...
         </button>
 
         <button
@@ -647,7 +493,7 @@ function BangTinTrangChu({
         </button>
       </div>
 
-      {/* Thanh báo trạng thái đang lọc khi bấm vào thẻ # */}
+      {/* Thanh báo trạng thái đang lọc khi tìm kiếm */}
       {activeFilterLabel && (
         <div className="panel-card filter-banner">
           <span>{activeFilterLabel}</span>
@@ -665,7 +511,11 @@ function BangTinTrangChu({
               key={post.id}
               post={post}
               friends={friends}
-              isOwnPost={!post.authorId || post.author === profile.name}
+              isOwnPost={
+                !post.authorId ||
+                post.authorId === "chau" ||
+                post.author === profile.name
+              }
               showActivityStatus={showActivityStatus}
               onReactPost={onReactPost}
               onDoubleLike={onDoubleLike}
@@ -674,7 +524,6 @@ function BangTinTrangChu({
               onAddReply={onAddReply}
               onEditPost={onEditPost}
               onDeletePost={onDeletePost}
-              onClickHashtag={onClickHashtag}
             />
           ))}
         </div>
