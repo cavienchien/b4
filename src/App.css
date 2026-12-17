@@ -1,0 +1,3770 @@
+/* =========================================================
+   1. KHUNG ỨNG DỤNG MINI SOCIAL CHUẨN INSTAGRAM (NỀN TRẮNG / ĐEN)
+   ========================================================= */
+.ig-app-shell {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* Nền vườn hoa tím & ngôi nhà mờ dịu, chuyển mượt giữa Sáng (ban ngày) và Tối (ban đêm lên đèn) */
+.ambient-scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.ambient-scene-layer {
+  position: absolute;
+  inset: -12px;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: opacity 0.65s ease, filter 0.65s ease;
+  will-change: opacity;
+}
+
+.ambient-scene-layer.layer-day {
+  opacity: 0.72;
+  filter: blur(1.4px) saturate(0.92);
+}
+
+.ambient-scene-layer.layer-night {
+  opacity: 0;
+  filter: blur(1.2px) brightness(0.9) contrast(1.04);
+}
+
+[data-theme="dark"] .ambient-scene-layer.layer-day {
+  opacity: 0;
+}
+
+[data-theme="dark"] .ambient-scene-layer.layer-night {
+  opacity: 0.82;
+}
+
+/* Lớp sương mờ tập trung nhẹ ở giữa để nội dung luôn rõ ràng, giữ hai rìa hoa & ngôi nhà nhẹ nhàng */
+.ambient-scene-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 54% 96% at 50% 45%,
+    rgba(250, 247, 255, 0.56) 0%,
+    rgba(249, 245, 255, 0.26) 66%,
+    rgba(244, 239, 255, 0.12) 100%
+  );
+  transition: background 0.65s ease;
+}
+
+[data-theme="dark"] .ambient-scene-veil {
+  background: radial-gradient(
+    ellipse 54% 96% at 50% 45%,
+    rgba(11, 11, 20, 0.58) 0%,
+    rgba(12, 11, 24, 0.28) 66%,
+    rgba(10, 10, 18, 0.14) 100%
+  );
+}
+
+.ig-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-nav);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ig-top-bar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ig-brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ig-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+  color: #ffffff;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.ig-brand-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.ig-brand-name {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.15;
+}
+
+.ig-brand-student {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ig-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Thanh tìm kiếm gọn đẹp trên thanh tiêu đề */
+.ig-top-search-wrap {
+  position: relative;
+  width: min(340px, 52vw);
+}
+
+.ig-top-search-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 6px 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ig-top-search-form:focus-within {
+  border-color: var(--primary);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+}
+
+.ig-top-search-icon {
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ig-top-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13.5px;
+}
+
+.ig-top-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ig-top-search-clear {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border-color);
+  color: var(--text-main);
+  font-size: 11px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ig-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, 90vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  padding: 8px;
+  z-index: 80;
+}
+
+.ig-search-section + .ig-search-section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.ig-search-section-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  padding: 4px 8px 6px;
+}
+
+.ig-search-result-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ig-search-result-btn:hover {
+  background: var(--bg-card-soft);
+}
+
+.ig-search-result-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--bg-card-soft);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.ig-search-result-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ig-search-result-text strong {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ig-search-result-text small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ig-search-filter-all-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ig-search-filter-all-btn:hover {
+  border-color: var(--primary);
+}
+
+.ig-search-empty {
+  margin: 0;
+  padding: 14px 10px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.ig-top-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ig-top-icon-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: scale(1.05);
+}
+
+/* Nội dung chính co giãn thông minh không để khoảng trống thừa hai bên */
+.ig-main-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 20px calc(92px + env(safe-area-inset-bottom, 0px));
+  flex: 1;
+}
+
+.ig-main-container.tab-home {
+  max-width: 780px;
+}
+
+.ig-main-container.tab-activity,
+.ig-main-container.tab-settings {
+  max-width: 780px;
+}
+
+/* Bố cục 2 cột chuẩn Instagram Web cho Trang chủ trên Laptop */
+.ig-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 24px;
+  align-items: start;
+}
+
+.ig-home-aside {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ig-aside-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ig-aside-user-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.ig-aside-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+/* Thanh điều hướng cố định ở đáy màn hình với 5 icon chuẩn Instagram */
+.ig-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  background: var(--bg-nav);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border-color);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.ig-bottom-nav-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 8px;
+}
+
+.ig-nav-item {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.ig-nav-item:hover {
+  color: var(--text-main);
+  background: var(--bg-card-soft);
+}
+
+.ig-nav-item.active {
+  color: var(--text-main);
+}
+
+.ig-nav-icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ig-nav-dot {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg-card);
+}
+
+.ig-nav-text {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   1B. STORIES, COMPACT COMPOSER, VOICE THREADS, HASHTAG, SETTINGS, 4-ANGLE REELS
+   ========================================================= */
+.ig-stories-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px 14px;
+}
+
+.ig-story-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.ig-story-ring {
+  position: relative;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+}
+
+.ig-story-btn.viewed .ig-story-ring {
+  background: var(--border-color);
+}
+
+.ig-story-avatar-inner {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+
+.story-online-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid var(--bg-card);
+}
+
+.ig-story-label {
+  font-size: 11.5px;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Góc đăng bài nhỏ gọn 1 hàng */
+.compact-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.compact-composer-trigger {
+  flex: 1;
+  text-align: left;
+  background: var(--bg-card-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-composer-trigger:hover {
+  border-color: var(--primary);
+  color: var(--text-main);
+}
+
+.compact-post-btn {
+  border-radius: 999px;
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+
+/* Modal Đăng & Sửa bài chuẩn Instagram */
+.composer-backdrop,
+.story-viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.composer-modal {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.composer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 15px;
+}
+
+.composer-cancel {
+  color: var(--text-muted);
+}
+
+.composer-submit {
+  font-size: 14px;
+}
+
+.composer-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.composer-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.composer-author span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.composer-media-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composer-media-preview img,
+.composer-video,
+.ig-post-video {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.composer-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.composer-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recording-btn {
+  border-color: #ef4444 !important;
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Voice Note chuẩn Threads */
+.threads-voice-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-live-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-card-soft);
+  border-left: 3px solid #ec4899;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-style: italic;
+}
+
+.threads-voice-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-live-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-card-soft);
+  border-left: 3px solid #ec4899;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-style: italic;
+}
+
+.threads-voice-box,
+.threads-voice-player {
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.threads-voice-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voice-play-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: #ffffff;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.voice-player-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-player-mid strong {
+  font-size: 13px;
+}
+
+.voice-duration-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.voice-recording-row,
+.voice-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: pulseRec 1s infinite;
+}
+
+@keyframes pulseRec {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.voice-bars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+}
+
+.voice-bars span {
+  width: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0.65;
+}
+
+.voice-bars.playing span {
+  animation: voiceWave 0.7s ease-in-out infinite alternate;
+  opacity: 1;
+}
+
+.voice-bars.playing span:nth-child(2n) {
+  animation-delay: 0.15s;
+}
+
+.voice-bars.playing span:nth-child(3n) {
+  animation-delay: 0.3s;
+}
+
+@keyframes voiceWave {
+  from {
+    height: 5px;
+  }
+  to {
+    height: 20px;
+  }
+}
+
+.voice-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.voice-audio-el {
+  width: 100%;
+  height: 32px;
+  margin-top: 4px;
+}
+
+.voice-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* #Hashtag */
+.post-hashtags-row,
+.picked-tags-row,
+.suggested-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.post-hashtag-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.post-hashtag-btn:hover {
+  text-decoration: underline;
+}
+
+.composer-hashtag-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hashtag-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.picked-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0, 149, 246, 0.14);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.picked-tag-chip button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+}
+
+.suggest-tag-btn {
+  background: var(--bg-card-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.suggest-tag-btn:hover,
+.suggest-tag-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Video AI trên bảng tin */
+.inline-ai-video {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: 400px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-img);
+  cursor: pointer;
+  background: #000;
+}
+
+.inline-video-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Trình xem Story & Reels toàn màn hình chuẩn Instagram */
+.story-viewer-stage {
+  position: relative;
+  width: min(420px, 100%);
+  height: min(740px, 92dvh);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.story-progress-bars {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 20;
+  display: flex;
+  gap: 5px;
+}
+
+.story-bar-track {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.story-bar-fill {
+  height: 100%;
+  background: #ffffff;
+  transition: width 0.12s linear;
+}
+
+.story-viewer-head {
+  position: absolute;
+  top: 20px;
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.story-viewer-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.story-viewer-user-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.story-viewer-user-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.story-viewer-user strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.story-viewer-user span {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.story-head-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.story-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.story-media-canvas {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.story-nav-zone {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 38px;
+  height: 54px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.story-nav-zone.prev {
+  left: 8px;
+}
+
+.story-nav-zone.next {
+  right: 8px;
+}
+
+.story-caption-text {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.story-viewer-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #0a0a0a;
+}
+
+.story-reply-form {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.story-reply-form input {
+  background: #1c1c1e;
+  color: #fff;
+  border-color: #333;
+  border-radius: 999px;
+}
+
+.story-owner-note {
+  flex: 1;
+  color: #d4d4d8;
+  font-size: 13px;
+}
+
+.story-heart-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  background: #18181b;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* 4 Góc quay điện ảnh "Ồ WOW" cho Video ngắn Reels */
+.reel-card-live .reel-preview-motion {
+  animation: reelKenBurnsA 14s ease-in-out infinite alternate;
+}
+
+.reel-cinematic-img {
+  transition: opacity 0.55s ease, transform 3s ease;
+}
+
+.shot-wide.playing .reel-cinematic-img.visible {
+  transform: scale(1.02) translate(0, 0);
+}
+
+.shot-dolly.playing .reel-cinematic-img.visible {
+  transform: scale(1.16) translateY(-12px);
+}
+
+.shot-pan.playing .reel-cinematic-img.visible {
+  transform: scale(1.14) translateX(-16px);
+}
+
+.shot-tilt.playing .reel-cinematic-img.visible {
+  transform: scale(1.18) rotate(-1.5deg) translate(10px, -8px);
+}
+
+.reel-cut-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.25s ease;
+}
+
+.reel-cut-flash.show {
+  opacity: 0.22;
+}
+
+.reel-head-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+}
+
+.reel-angle-pill {
+  background: rgba(236, 72, 153, 0.82);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.reel-vinyl-disc {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.reel-vinyl-disc.spinning {
+  animation: spinVinyl 4s linear infinite;
+}
+
+@keyframes spinVinyl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reel-music-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  opacity: 0.9;
+}
+
+.reel-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.reel-eq-bars span {
+  width: 3px;
+  height: 4px;
+  background: #fff;
+  border-radius: 2px;
+}
+
+.reel-eq-bars.playing span {
+  animation: voiceWave 0.6s ease-in-out infinite alternate;
+}
+
+.reel-eq-bars.playing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.reel-eq-bars.playing span:nth-child(3) {
+  animation-delay: 0.35s;
+}
+
+/* Tìm kiếm đang hot kiểu TikTok + Lịch sử tìm kiếm */
+.search-input-form {
+  display: flex;
+  gap: 8px;
+}
+
+.search-history-block,
+.tiktok-hot-block {
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-sub-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.history-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.history-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 4px 10px;
+  gap: 6px;
+}
+
+.history-chip-text,
+.history-chip-del {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 0;
+  font-size: 12.5px;
+}
+
+.history-chip-del {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.tiktok-hot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tiktok-hot-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.tiktok-hot-item:hover,
+.tiktok-hot-item.active {
+  border-color: var(--accent-pink);
+}
+
+.hot-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hot-badge {
+  background: #e11d48;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+.tile-video-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+
+/* Trang Cài đặt riêng biệt + Trạng thái hoạt động + Follow TikTok */
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.settings-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  cursor: pointer;
+}
+
+.ig-switch {
+  width: 44px;
+  height: 24px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.activity-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.status-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.activity-status-pill.online .status-led {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.hero-top-actions {
+  justify-content: space-between !important;
+}
+
+.hero-right-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-online-dot {
+  position: absolute;
+  left: 4px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 3px solid #1e1b4b;
+}
+
+.hero-stat-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.hero-stat-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.follow-accent-btn {
+  background: var(--accent-pink) !important;
+  border-color: var(--accent-pink) !important;
+  color: #ffffff !important;
+}
+
+/* Hoạt động chi tiết & Modal Follow/Bạn bè */
+.activity-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.activity-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.activity-chevron {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.activity-detail-modal {
+  width: min(480px, 100%);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.activity-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-detail-actor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activity-detail-main {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.activity-detail-note {
+  background: var(--bg-card-soft);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.activity-detail-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.activity-detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.social-modal-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.social-modal-tabs button {
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 7px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.social-modal-tabs button.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(0, 149, 246, 0.1);
+}
+
+.social-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.social-user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+}
+
+.social-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* =========================================================
+   2. THÀNH PHẦN DÙNG CHUNG (PANEL, AVATAR, BUTTON, INPUT)
+   ========================================================= */
+.panel-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.section-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sub-heading {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.section-banner,
+.search-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.avatar-img {
+  object-fit: cover;
+}
+
+.avatar-sm {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+
+.avatar-xs {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.avatar-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+
+.mini-user-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mini-user-info span {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.btn-primary,
+.btn-ghost,
+.btn-mini {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  padding: 9px 16px;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-ghost {
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 8px 13px;
+}
+
+.btn-ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-mini {
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-mini:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.reset-btn {
+  background: transparent;
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.reset-btn:hover {
+  color: var(--accent-pink);
+  border-color: var(--accent-pink);
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 9px 12px;
+  outline: none;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  border-color: var(--primary);
+  background: var(--bg-card);
+}
+
+/* =========================================================
+   3. BẢNG TIN (FeedInstagram) — SHARE MÁY BAY GIẤY & XÓA GÓC TRÁI DƯỚI
+   ========================================================= */
+.feed-container,
+.explore-tab-section,
+.reels-section,
+.activity-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feed-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.create-post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-box {
+  position: relative;
+  border-radius: var(--radius-img);
+  overflow: hidden;
+  max-height: 280px;
+}
+
+.preview-box img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+.remove-img-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.filter-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ig-post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ig-post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ig-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ig-author strong {
+  display: block;
+  font-size: 15px;
+}
+
+.ig-time {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.post-body-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ig-media-box {
+  position: relative;
+  border-radius: var(--radius-img);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ig-post-img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+}
+
+.double-click-heart {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  animation: popHeart 0.6s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes popHeart {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.fb-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fb-react-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-emoji-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fb-emoji-stack span {
+  font-size: 15px;
+  margin-right: -3px;
+}
+
+.ig-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ig-left-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action-btn {
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn:hover {
+  border-color: var(--primary);
+}
+
+.action-btn.reacted {
+  font-weight: 700;
+}
+
+.action-btn.saved {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+
+.post-delete-btn {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.post-delete-btn:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Popup 5 cảm xúc */
+.fb-react-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.fb-reaction-dock {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.95);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 25;
+}
+
+.fb-reaction-dock::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+
+.fb-react-wrapper.open .fb-reaction-dock,
+.fb-react-wrapper:hover .fb-reaction-dock {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.fb-react-option {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.fb-react-option:hover {
+  transform: translateY(-5px) scale(1.25);
+  background: var(--bg-card-soft);
+}
+
+/* Popup chia sẻ bài viết cho bạn bè (icon máy bay giấy) */
+.share-popover-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.share-plane-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.share-friends-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 270px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+  z-index: 35;
+}
+
+.share-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.ig-dropdown-close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.share-friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.share-friend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-friend-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.share-friend-info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sent-badge-btn {
+  background: rgba(34, 197, 94, 0.16) !important;
+  border-color: rgba(34, 197, 94, 0.5) !important;
+  color: #16a34a !important;
+}
+
+/* Cây bình luận Facebook */
+.fb-comment-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.fb-comment-node {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fb-comment-row,
+.fb-reply-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fb-cmt-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.fb-cmt-avatar.sm {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  background: linear-gradient(135deg, #ec4899, #6366f1);
+}
+
+.fb-cmt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.fb-cmt-bubble {
+  background: var(--bg-bubble);
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: inline-block;
+}
+
+.fb-cmt-bubble strong {
+  display: block;
+  font-size: 13px;
+}
+
+.fb-cmt-bubble p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.fb-cmt-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fb-reply-trigger {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fb-reply-trigger:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.fb-replies-branch {
+  margin-left: 16px;
+  padding-left: 20px;
+  border-left: 2px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fb-reply-item {
+  position: relative;
+}
+
+.fb-reply-item::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 0;
+  width: 16px;
+  height: 15px;
+  border-left: 2px solid var(--border-color);
+  border-bottom: 2px solid var(--border-color);
+  border-bottom-left-radius: 10px;
+}
+
+.fb-reply-form,
+.ig-comment-form {
+  display: flex;
+  gap: 8px;
+}
+
+.empty-box {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 32px 16px;
+}
+
+/* =========================================================
+   4. TRANG CÁ NHÂN YOPE & CÀI ĐẶT NỀN TRẮNG / ĐEN
+   ========================================================= */
+.yope-space {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cosmic-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 20px 26px;
+  background: radial-gradient(circle at 20% 20%, #3b1d7a 0%, #1e1b4b 70%);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+}
+
+.cosmic-planet {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.planet-one {
+  width: 110px;
+  height: 110px;
+  top: -28px;
+  left: -24px;
+  background: radial-gradient(circle, #38bdf8, #312e81);
+}
+
+.planet-two {
+  width: 140px;
+  height: 140px;
+  bottom: -45px;
+  right: -30px;
+  background: radial-gradient(circle, #ff2e93, #4c1d95);
+}
+
+.hero-top-actions {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 1;
+  margin-bottom: 12px;
+}
+
+.hero-edit-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-edit-btn:hover,
+.hero-edit-btn.active {
+  background: #ffffff;
+  color: #1e1b4b;
+}
+
+.hero-avatar-wrap {
+  position: relative;
+  margin: 8px 0 14px;
+  z-index: 1;
+}
+
+.yope-main-avatar {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 4px solid #38bdf8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  overflow: hidden;
+}
+
+.yope-main-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar-upload-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #38bdf8;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.status-speech-bubble {
+  position: absolute;
+  top: -6px;
+  left: 82px;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 16px 16px 16px 4px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.neon-name-tag {
+  z-index: 1;
+  background: var(--accent-pink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 1px;
+  padding: 5px 20px;
+  border-radius: 999px;
+}
+
+.yope-handle {
+  z-index: 1;
+  margin: 6px 0 0;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.hero-stats-bar {
+  z-index: 1;
+  display: flex;
+  gap: 28px;
+  margin-top: 14px;
+  padding: 10px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-stats-bar div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-stats-bar strong {
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.hero-stats-bar span {
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+/* Bảng Cài đặt cá nhân (chuyển nền Trắng / Đen) */
+.profile-settings-panel,
+.yope-edit-form {
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.settings-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.theme-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.theme-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border-color);
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-choice-btn.selected {
+  border-color: var(--primary);
+  background: rgba(0, 149, 246, 0.1);
+}
+
+.theme-choice-btn small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.theme-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid var(--border-color);
+}
+
+.theme-swatch.light {
+  background: #ffffff;
+}
+
+.theme-swatch.dark {
+  background: #09090b;
+}
+
+.edit-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+/* Tự bạch & Sở thích */
+.bio-interest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 16px;
+}
+
+.bio-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bio-chip {
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.interest-circles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 12px;
+}
+
+.interest-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.interest-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+
+.add-interest-trigger {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.add-circle {
+  background: var(--bg-card-soft);
+  border: 2px dashed var(--text-muted);
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+.add-interest-form {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.add-interest-form .emoji-input {
+  width: 50px;
+  text-align: center;
+}
+
+.profile-sub-tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.sub-tab-btn {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sub-tab-btn.active {
+  border-color: var(--accent-pink);
+  color: var(--accent-pink);
+  background: rgba(255, 46, 147, 0.08);
+}
+
+/* MY WALL (tự thích ứng nền Trắng & nền Đen) */
+.my-wall-section {
+  background: var(--bg-wall);
+  border: 1px solid var(--wall-border);
+  border-radius: 22px;
+  padding: 18px;
+  color: var(--wall-text);
+}
+
+.wall-top-strip {
+  margin-bottom: 10px;
+}
+
+.wall-privacy-strip {
+  display: inline-block;
+  background: var(--bg-card);
+  color: #8b5cf6;
+  border: 1px solid var(--wall-border);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.wall-pin-bar {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.wall-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.wall-art-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wall-count-pill {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.wall-upload-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.wall-upload-btn {
+  background: var(--bg-card);
+  color: #8b5cf6;
+  border: 1.5px solid #a78bfa;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.scrapbook-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 6px 2px;
+}
+
+.scrapbook-card {
+  position: relative;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 16px;
+  padding: 8px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.wall-sticker-badge {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  font-size: 24px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scrapbook-card:hover {
+  transform: rotate(0deg) scale(1.03) !important;
+  z-index: 2;
+}
+
+.border-neon {
+  border: 2.5px solid #22d3ee;
+}
+
+.border-white {
+  border: 2.5px solid var(--border-color);
+}
+
+.scrapbook-media {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  cursor: zoom-in;
+}
+
+.scrapbook-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.scrapbook-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+}
+
+.scrapbook-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px 2px;
+  font-size: 12px;
+}
+
+.wall-date {
+  color: var(--text-muted);
+}
+
+.wall-card-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.wall-tool-btn {
+  background: var(--bg-card-soft);
+  border: none;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Bài viết đã lưu & Lightbox */
+.saved-posts-list,
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-result-tags {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.saved-post-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+}
+
+.saved-post-thumb {
+  width: 68px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.saved-post-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-post-info strong {
+  font-size: 14px;
+}
+
+.saved-post-info strong span {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.saved-post-info p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-saved-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 120;
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 720px;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 14px;
+}
+
+.lightbox-content img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lightbox-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 6px 2px;
+}
+
+.lightbox-caption span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   5. TÌM KIẾM, VIDEO NGẮN AI (REELS) & HOẠT ĐỘNG GẦN ĐÂY
+   ========================================================= */
+.explore-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sort-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sort-pill {
+  background: var(--bg-card-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sort-pill.active,
+.sort-pill:hover {
+  background: rgba(0, 149, 246, 0.14);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.mini-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mini-stat-box {
+  background: var(--bg-card-soft);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-stat-box strong {
+  font-size: 16px;
+  color: var(--primary);
+}
+
+.mini-stat-box span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.classmates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.classmate-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.classmate-item:hover,
+.classmate-item.active {
+  background: var(--bg-card-soft);
+}
+
+.classmate-click-area {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.classmate-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.classmate-info strong {
+  font-size: 13px;
+}
+
+.classmate-info span {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ig-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ig-explore-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-card-soft);
+}
+
+.ig-explore-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  transition: transform 0.25s ease;
+}
+
+.ig-explore-tile:hover img {
+  transform: scale(1.06);
+}
+
+.ig-explore-text-tile {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+}
+
+.ig-explore-tile-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Mục Video ngắn AI (Reels) — 3 cột dọc trên Laptop, 1 cột dọc trên Điện thoại */
+.reels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reel-card {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  background: #000000;
+}
+
+.reel-stage {
+  position: relative;
+  aspect-ratio: 9 / 15;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  background: #09090b;
+}
+
+.reel-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.reel-poster-img.visible {
+  opacity: 1;
+}
+
+.reel-stage.playing .reel-poster-img.scene-a {
+  animation: reelKenBurnsA 12s ease-in-out infinite alternate;
+}
+
+.reel-stage.playing .reel-poster-img.scene-b {
+  animation: reelKenBurnsB 12s ease-in-out infinite alternate;
+}
+
+@keyframes reelKenBurnsA {
+  from {
+    transform: scale(1) translateY(0);
+  }
+  to {
+    transform: scale(1.1) translateY(-10px);
+  }
+}
+
+@keyframes reelKenBurnsB {
+  from {
+    transform: scale(1.08) translateX(-8px);
+  }
+  to {
+    transform: scale(1) translateX(6px);
+  }
+}
+
+/* Hiệu ứng chuyển động nhẹ (mưa / ánh sáng lấp lánh) khi video AI đang chạy */
+.reel-ambient-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.reel-stage.playing .reel-ambient-fx {
+  opacity: 1;
+}
+
+.reel-stage.effect-rain .reel-ambient-fx {
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 18px,
+    rgba(255, 255, 255, 0.12) 18px 19px
+  );
+  background-size: 100% 200%;
+  animation: rainDrop 1.4s linear infinite;
+}
+
+@keyframes rainDrop {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -24px 120px;
+  }
+}
+
+.reel-stage.effect-sparkle .reel-ambient-fx,
+.reel-stage.effect-sunset .reel-ambient-fx {
+  background: radial-gradient(
+      circle at 25% 30%,
+      rgba(255, 255, 255, 0.25) 0 2px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 75% 45%,
+      rgba(255, 230, 200, 0.28) 0 2.5px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 50% 70%,
+      rgba(255, 255, 255, 0.2) 0 2px,
+      transparent 3px
+    );
+  animation: floatSparkles 4s ease-in-out infinite alternate;
+}
+
+@keyframes floatSparkles {
+  from {
+    transform: translateY(6px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+.reel-overlay-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.04) 40%,
+    rgba(0, 0, 0, 0.82) 100%
+  );
+  pointer-events: none;
+}
+
+.reel-top-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.reel-badge,
+.reel-ai-pill {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.reel-ai-pill {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.85), rgba(139, 92, 246, 0.85));
+}
+
+.reel-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+}
+
+.reel-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.reel-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ec4899, #38bdf8);
+  transition: width 0.9s linear;
+}
+
+.reel-side-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 5;
+}
+
+.reel-action-btn {
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 7px 8px;
+  min-width: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.reel-action-btn small {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.reel-share-sheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 14px;
+  z-index: 15;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.reel-bottom-info {
+  position: absolute;
+  left: 12px;
+  right: 68px;
+  bottom: 14px;
+  color: #ffffff;
+}
+
+.reel-author-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.reel-bottom-info p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.reel-music-inline {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Thông báo hoạt động gần đây */
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-card-soft);
+  border: 1px solid transparent;
+}
+
+.activity-item.unread {
+  border-color: var(--accent-pink);
+  background: rgba(255, 46, 147, 0.08);
+}
+
+.activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-content p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   6. INSTAGRAM DIRECT MODAL (NHẮN TIN CHUẨN INSTAGRAM)
+   ========================================================= */
+.fb-chat-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fb-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid var(--bg-card);
+}
+
+.ig-dm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.ig-dm-modal {
+  width: min(920px, 100%);
+  height: min(640px, 88dvh);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.ig-dm-sidebar {
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ig-dm-sidebar-head {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+}
+
+.mobile-close {
+  display: none;
+}
+
+.ig-dm-section-label {
+  padding: 12px 16px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ig-dm-inbox-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ig-dm-inbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ig-dm-inbox-item:hover,
+.ig-dm-inbox-item.active {
+  background: var(--bg-card-soft);
+}
+
+.ig-dm-inbox-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ig-dm-inbox-meta strong {
+  font-size: 14px;
+}
+
+.ig-dm-inbox-meta span {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ig-dm-thread {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ig-dm-thread-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ig-dm-thread-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ig-dm-thread-user strong {
+  display: block;
+  font-size: 14px;
+}
+
+.ig-dm-thread-user span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ig-dm-back-btn {
+  display: none;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.ig-dm-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ig-dm-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-chat-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 4px;
+}
+
+.fb-chat-intro span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fb-msg-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.fb-msg-row.from-me {
+  align-items: flex-end;
+}
+
+.fb-msg-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 78%;
+}
+
+.fb-msg-bubble {
+  position: relative;
+  padding: 9px 13px;
+  border-radius: 18px;
+  background: var(--bg-bubble);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.fb-msg-row.from-me .fb-msg-bubble {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #ffffff;
+}
+
+.fb-msg-bubble p {
+  margin: 0;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.fb-msg-time {
+  display: block;
+  font-size: 10px;
+  opacity: 0.72;
+  margin-top: 4px;
+  text-align: right;
+}
+
+.ig-shared-post-preview {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.ig-shared-post-preview img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.ig-shared-post-text {
+  padding: 8px 10px;
+}
+
+.ig-shared-post-text strong {
+  display: block;
+  font-size: 12px;
+}
+
+.ig-shared-post-text p {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.fb-msg-react-badge {
+  position: absolute;
+  bottom: -9px;
+  right: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.fb-msg-picker {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+.fb-msg-picker button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 2px 5px;
+  border-radius: 50%;
+}
+
+.ig-dm-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.ig-dm-input-bar input {
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+
+.ig-dm-send-text {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-weight: 800;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.ig-dm-heart-btn {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+/* =========================================================
+   7. RESPONSIVE ĐA THIẾT BỊ (LAPTOP, IPAD, ĐIỆN THOẠI & ĐIỆN THOẠI GẬP)
+   ========================================================= */
+@media (max-width: 960px) {
+  .ig-home-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ig-home-aside {
+    display: none;
+  }
+
+  .reels-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scrapbook-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ig-explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .ig-main-container {
+    padding: 12px 10px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panel-card {
+    padding: 13px;
+  }
+
+  .bio-interest-grid,
+  .scrapbook-grid,
+  .reels-grid,
+  .theme-choice-grid,
+  .tiktok-hot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ig-explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wall-upload-bar,
+  .profile-sub-tabs {
+    flex-direction: column;
+  }
+
+  .status-speech-bubble {
+    left: 68px;
+    font-size: 12px;
+  }
+
+  /* Instagram Direct trên điện thoại: chuyển giữa Danh sách và Khung chat */
+  .ig-dm-backdrop {
+    padding: 0;
+  }
+
+  .ig-dm-modal {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-close,
+  .ig-dm-back-btn {
+    display: grid;
+  }
+
+  .ig-dm-modal .ig-dm-thread {
+    display: none;
+  }
+
+  .ig-dm-modal.thread-open .ig-dm-sidebar {
+    display: none;
+  }
+
+  .ig-dm-modal.thread-open .ig-dm-thread {
+    display: flex;
+  }
+}
+
+/* Điện thoại gập màn hình ngoài siêu hẹp (<= 360px) */
+@media (max-width: 360px) {
+  .ig-top-bar-inner {
+    padding: 8px 10px;
+  }
+
+  .ig-brand-name {
+    font-size: 15px;
+  }
+
+  .ig-brand-student {
+    font-size: 10px;
+  }
+
+  .ig-main-container {
+    padding: 8px 6px calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .action-btn {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .share-friends-popover {
+    width: 230px;
+  }
+
+  .status-speech-bubble {
+    position: static;
+    margin-top: 8px;
+    white-space: normal;
+  }
+
+  .ig-nav-text {
+    font-size: 9.5px;
+  }
+}
