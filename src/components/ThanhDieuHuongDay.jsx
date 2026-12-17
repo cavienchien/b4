@@ -59,8 +59,10 @@ function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
   ];
 
   return (
+    /* Thanh điều hướng cố định ở đáy màn hình */
     <nav className="ig-bottom-nav" aria-label="Điều hướng chính MINI SPACE">
       <div className="ig-bottom-nav-inner">
+        {/* Duyệt 2 nút (Trang chủ, Cá nhân) và tô đậm nút đang mở */}
         {danhSachMuc.map((muc) => {
           const dangChon = activeTab === muc.id;
           return (
@@ -72,6 +74,7 @@ function ThanhDieuHuongDay({ activeTab, onChangeTab }) {
               title={muc.nhan}
               aria-current={dangChon ? "page" : undefined}
             >
+              {/* Biểu tượng + tên mục điều hướng */}
               <span className="ig-nav-icon-wrap">{muc.bieuTuong(dangChon)}</span>
               <span className="ig-nav-text">{muc.nhan}</span>
             </button>

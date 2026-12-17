@@ -24,8 +24,8 @@ const CHUC_NANG_CO_BAN = [
     id: "go-profile",
     icon: "👤",
     ten: "Trang cá nhân của bạn",
-    moTa: "Hồ sơ, đổi ảnh đại diện, sửa thông tin, theo dõi",
-    tuKhoa: "trang ca nhan ho so profile sua ho so avatar anh dai dien theo doi ban be",
+    moTa: "Hồ sơ, đổi ảnh đại diện, sửa tên và trạng thái",
+    tuKhoa: "trang ca nhan ho so profile sua ho so avatar anh dai dien",
   },
   {
     id: "go-wall",
@@ -156,8 +156,10 @@ function ThanhTieuDe({
   }
 
   return (
+    /* Thanh tiêu đề cố định trên cùng */
     <header className="ig-top-bar">
       <div className="ig-top-bar-inner">
+        {/* Bên trái: Logo MINI SPACE + tên sinh viên (bấm để về Trang chủ) */}
         <button
           type="button"
           className="ig-brand-btn"
@@ -176,8 +178,9 @@ function ThanhTieuDe({
           </span>
         </button>
 
-        {/* Thanh tìm kiếm chức năng, người dùng & bài viết ngay trên thanh tiêu đề */}
+        {/* Bên phải: Ô tìm kiếm chức năng, người dùng & bài viết */}
         <div className="ig-top-search-wrap" ref={hopTimKiemRef}>
+          {/* Biểu mẫu nhập từ khóa (nhấn Enter để lọc thẳng bài viết trên Trang chủ) */}
           <form className="ig-top-search-form" onSubmit={xuLyGuiTimKiem}>
             <span className="ig-top-search-icon" aria-hidden="true">
               <svg
@@ -211,6 +214,7 @@ function ThanhTieuDe({
               aria-label="Tìm kiếm trong MINI SPACE"
             />
 
+            {/* Nút X xóa nhanh từ khóa vừa nhập */}
             {searchQuery && (
               <button
                 type="button"
@@ -224,6 +228,7 @@ function ThanhTieuDe({
             )}
           </form>
 
+          {/* Hộp thả xuống hiển thị gợi ý kết quả tìm kiếm */}
           {moGoiY && (
             <div className="ig-search-dropdown">
               {!coKetQua ? (
@@ -232,6 +237,7 @@ function ThanhTieuDe({
                 </p>
               ) : (
                 <>
+                  {/* Nhóm 1: Lối tắt chức năng cơ bản trong b4 */}
                   {ketQuaChucNang.length > 0 && (
                     <div className="ig-search-section">
                       <span className="ig-search-section-title">
@@ -259,10 +265,11 @@ function ThanhTieuDe({
                     </div>
                   )}
 
+                  {/* Nhóm 2: Trang cá nhân & Người dùng */}
                   {ketQuaNguoiDung.length > 0 && (
                     <div className="ig-search-section">
                       <span className="ig-search-section-title">
-                        Trang cá nhân & Bạn bè
+                        Trang cá nhân & Người dùng
                       </span>
                       {ketQuaNguoiDung.map((u) => (
                         <button
@@ -299,6 +306,7 @@ function ThanhTieuDe({
                     </div>
                   )}
 
+                  {/* Nhóm 3: Bài viết khớp từ khóa */}
                   {ketQuaBaiViet.length > 0 && (
                     <div className="ig-search-section">
                       <span className="ig-search-section-title">Bài viết</span>
@@ -322,6 +330,7 @@ function ThanhTieuDe({
                         </button>
                       ))}
 
+                      {/* Nút lọc toàn bộ bài viết khớp từ khóa ngay trên Trang chủ */}
                       <button
                         type="button"
                         className="ig-search-filter-all-btn"

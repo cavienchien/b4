@@ -2,10 +2,10 @@
    TỆP: src/App.jsx — TRUNG TÂM ĐIỀU PHỐI ỨNG DỤNG MINI SPACE (b4)
    Gồm 5 khối rõ ràng, dễ tra cứu:
    - [KHỐI 1] Khóa lưu localStorage & hàm hỗ trợ
-   - [KHỐI 2] Khai báo State (Trang đang mở, Nền Sáng/Tối, Tìm kiếm, Bài viết, Hồ sơ, Theo dõi)
+   - [KHỐI 2] Khai báo State (Trang đang mở, Nền Sáng/Tối, Tìm kiếm, Bài viết, Hồ sơ)
    - [KHỐI 3] Xử lý Bài viết (Đăng/Sửa chữ+ảnh, Rào cứng 1 lượt Thích, Lưu, Bình luận, Xóa)
-   - [KHỐI 4] Xử lý Hồ sơ & Tường kỷ niệm (Đồng bộ ảnh đại diện, Theo dõi, Tìm kiếm, Khôi phục)
-   - [KHỐI 5] Giao diện kết nối: Ảnh nền Sáng/Tối + Thanh tiêu đề + 3 trang + Thanh đáy + Hộp đăng bài
+   - [KHỐI 4] Xử lý Hồ sơ & Tường kỷ niệm (Đồng bộ ảnh đại diện, Tìm kiếm, Khôi phục dữ liệu)
+   - [KHỐI 5] Khối return: Ảnh nền Sáng/Tối + Thanh tiêu đề + 3 trang + Thanh đáy + Hộp đăng bài
    ============================================================================ */
 import { useEffect, useState } from "react";
 import "./App.css";
@@ -17,7 +17,6 @@ import TrangCaiDat from "./components/TrangCaiDat";
 import HopDangSuaBai from "./components/HopDangSuaBai";
 import {
   CLASS_FRIENDS,
-  INITIAL_FOLLOWING_IDS,
   INITIAL_POSTS,
   INITIAL_PROFILE,
 } from "./data/duLieuMau";
@@ -28,7 +27,6 @@ import bgGardenNight from "./assets/images/bg-garden-night.jpg";
 const STORAGE_KEYS = {
   POSTS: "mini_space_b4_posts_v4",
   PROFILE: "mini_space_b4_profile_v4",
-  FOLLOWING: "mini_space_b4_following_v4",
   THEME: "mini_space_b4_theme_v4",
 };
 
@@ -83,10 +81,6 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearchFilter, setActiveSearchFilter] = useState("");
 
-  const [followingIds, setFollowingIds] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.FOLLOWING, INITIAL_FOLLOWING_IDS)
-  );
-
   const [composerOpen, setComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
 
@@ -106,11 +100,8 @@ function App() {
   // Tự động lưu dữ liệu vào localStorage riêng của b4
   useEffect(() => saveToStorage(STORAGE_KEYS.POSTS, posts), [posts]);
   useEffect(() => saveToStorage(STORAGE_KEYS.PROFILE, profile), [profile]);
-  useEffect(
-    () => saveToStorage(STORAGE_KEYS.FOLLOWING, followingIds),
-    [followingIds]
-  );
 
+  // Cập nhật tiêu đề tab trình duyệt theo số bài viết
   useEffect(() => {
     document.title = `MINI SPACE - ${posts.length} bài viết`;
   }, [posts.length]);
@@ -228,7 +219,7 @@ function App() {
     setPosts((prev) => prev.filter((post) => post.id !== id));
   }
 
-  // [KHỐI 4] XỬ LÝ HỒ SƠ, TƯỜNG KỶ NIỆM, THEO DÕI & TÌM KIẾM
+  // [KHỐI 4] XỬ LÝ HỒ SƠ, TƯỜNG KỶ NIỆM & TÌM KIẾM
   // Khi đổi ảnh đại diện / tên / thêm hoặc xóa ảnh tường -> cập nhật ngay profile & bài viết của CHÂU
   function handleUpdateProfile(nextProfile) {
     setProfile(nextProfile);
@@ -247,15 +238,7 @@ function App() {
     );
   }
 
-  // Theo dõi hoặc bỏ theo dõi 1 người bạn
-  function handleToggleFollow(userId) {
-    const alreadyFollowing = followingIds.includes(userId);
-    setFollowingIds((prev) =>
-      alreadyFollowing ? prev.filter((id) => id !== userId) : [...prev, userId]
-    );
-  }
-
-  // Mở trang cá nhân của mình ("chau") hoặc của 1 người bạn
+  // Mở trang cá nhân của mình ("chau") hoặc của 1 người dùng khác
   function handleOpenUserProfile(authorId) {
     setViewingFriendId(!authorId || authorId === "chau" ? null : authorId);
     setActiveTab("profile");
@@ -317,7 +300,6 @@ function App() {
     Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
     setPosts(INITIAL_POSTS);
     setProfile(INITIAL_PROFILE);
-    setFollowingIds(INITIAL_FOLLOWING_IDS);
     setTheme("light");
     setSearchQuery("");
     setActiveSearchFilter("");
@@ -344,10 +326,10 @@ function App() {
     ? CLASS_FRIENDS.find((f) => f.id === viewingFriendId) || null
     : null;
 
-  // [KHỐI 5] GIAO DIỆN CHÍNH
+  // [KHỐI 5] GIAO DIỆN CHÍNH (5 tầng từ trên xuống dưới)
   return (
     <div className="ig-app-shell">
-      {/* Ảnh nền vườn hoa tím (Sáng) & ngôi nhà lên đèn (Tối) */}
+      {/* Tầng 1: Ảnh nền cố định phía sau (chuyển mượt giữa vườn hoa ban ngày & ngôi nhà lên đèn ban đêm) */}
       <div className="ambient-scene-bg" aria-hidden="true">
         <div
           className="ambient-scene-layer layer-day"
@@ -357,9 +339,11 @@ function App() {
           className="ambient-scene-layer layer-night"
           style={{ backgroundImage: `url(${bgGardenNight})` }}
         />
+        {/* Lớp sương mờ ở giữa giúp bài viết luôn dễ đọc */}
         <div className="ambient-scene-veil" />
       </div>
 
+      {/* Tầng 2: Thanh tiêu đề cố định phía trên (Logo MINI SPACE + Thanh tìm kiếm nhanh) */}
       <ThanhTieuDe
         profile={profile}
         friends={CLASS_FRIENDS}
@@ -377,7 +361,9 @@ function App() {
         }}
       />
 
+      {/* Tầng 3: Khu vực nội dung chính — chỉ vẽ 1 trong 3 trang tùy theo activeTab */}
       <main className={`ig-main-container tab-${activeTab}`}>
+        {/* Trang 3A: Trang chủ bảng tin (khi activeTab === "home") */}
         {activeTab === "home" && (
           <BangTinTrangChu
             profile={profile}
@@ -405,11 +391,10 @@ function App() {
           />
         )}
 
+        {/* Trang 3B: Trang cá nhân & Tường kỷ niệm (khi activeTab === "profile") */}
         {activeTab === "profile" && (
           <TrangCaNhan
             profile={profile}
-            friends={CLASS_FRIENDS}
-            followingIds={followingIds}
             savedPosts={posts.filter((p) => p.saved)}
             viewingFriend={viewingFriend}
             friendPosts={
@@ -420,13 +405,13 @@ function App() {
             profileSubTab={profileSubTab}
             onChangeProfileSubTab={setProfileSubTab}
             onBackToMyProfile={() => setViewingFriendId(null)}
-            onToggleFollow={handleToggleFollow}
             onOpenSettings={() => setActiveTab("settings")}
             onUpdateProfile={handleUpdateProfile}
             onToggleSavePost={handleToggleSavePost}
           />
         )}
 
+        {/* Trang 3C: Trang Cài đặt đổi nền & khôi phục dữ liệu (khi activeTab === "settings") */}
         {activeTab === "settings" && (
           <TrangCaiDat
             profile={profile}
@@ -438,11 +423,13 @@ function App() {
         )}
       </main>
 
+      {/* Tầng 4: Thanh điều hướng cố định ở đáy màn hình (Trang chủ & Cá nhân) */}
       <ThanhDieuHuongDay
         activeTab={activeTab === "settings" ? "profile" : activeTab}
         onChangeTab={handleChangeTab}
       />
 
+      {/* Tầng 5: Hộp nổi Đăng / Sửa bài viết (chỉ gắn vào DOM khi composerOpen = true) */}
       {composerOpen && (
         <HopDangSuaBai
           profile={profile}

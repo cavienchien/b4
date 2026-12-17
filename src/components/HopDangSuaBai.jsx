@@ -34,12 +34,15 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
   }
 
   return (
+    /* Lớp nền tối phủ màn hình — bấm ra ngoài để đóng hộp */
     <div className="composer-backdrop" onClick={onClose}>
+      {/* Khung biểu mẫu đăng / chỉnh sửa (chặn nổi bọt để bấm bên trong không bị đóng) */}
       <form
         className="composer-modal"
         onClick={(e) => e.stopPropagation()}
         onSubmit={xuLyGuiBai}
       >
+        {/* Thanh đầu hộp: nút Hủy, tiêu đề và nút Đăng / Lưu */}
         <div className="composer-head">
           <button
             type="button"
@@ -57,6 +60,7 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
         </div>
 
         <div className="composer-body">
+          {/* Thông tin người đang đăng bài */}
           <div className="composer-author">
             {profile.avatarImage ? (
               <img
@@ -78,6 +82,7 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             </div>
           </div>
 
+          {/* Ô nhập nội dung chữ của bài viết */}
           <textarea
             rows={4}
             placeholder="Bạn đang nghĩ gì? Nhập chữ hoặc chọn thêm hình ảnh..."
@@ -86,6 +91,7 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             autoFocus
           />
 
+          {/* Khung xem trước ảnh đã chọn + nút Gỡ ảnh */}
           {hinhAnh && (
             <div className="composer-media-preview">
               <img src={hinhAnh} alt="Xem trước ảnh bài viết" />
@@ -99,6 +105,7 @@ function HopDangSuaBai({ profile, editingPost, onClose, onSavePost }) {
             </div>
           )}
 
+          {/* Nút chọn tệp hình ảnh từ máy tính */}
           <div className="composer-tools-bar">
             <label className="btn-ghost file-label">
               🖼️ Chọn hình ảnh

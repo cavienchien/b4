@@ -96,6 +96,7 @@ function TheBaiViet({
       {/* Hàng nút tương tác: Thích (tối đa 1 lần), Sửa, Xóa, Lưu */}
       <div className="ig-actions-row">
         <div className="ig-left-actions">
+          {/* Nút Thích: bấm để thích (+1) hoặc bấm lại để bỏ thích (-1) */}
           <button
             type="button"
             className={`action-btn ${post.liked ? "reacted" : ""}`}
@@ -118,6 +119,7 @@ function TheBaiViet({
             {post.liked ? "❤️ Đã thích" : "🤍 Thích"}
           </button>
 
+          {/* Nút Sửa: chỉ hiện với bài viết do chính bạn đăng */}
           {isOwnPost && (
             <button
               type="button"
@@ -129,6 +131,7 @@ function TheBaiViet({
             </button>
           )}
 
+          {/* Nút Xóa bài viết */}
           <button
             type="button"
             className="action-btn post-delete-btn"
@@ -139,6 +142,7 @@ function TheBaiViet({
           </button>
         </div>
 
+        {/* Nút Lưu bài viết vào mục Bài viết đã lưu ở Trang cá nhân */}
         <button
           type="button"
           className={`action-btn ${post.saved ? "saved" : ""}`}
@@ -254,7 +258,7 @@ function BangTinTrangChu({
         </div>
       )}
 
-      {/* 2. Danh sách bài viết */}
+      {/* 2. Danh sách bài viết (hoặc thông báo trống + nút khôi phục mẫu) */}
       {posts.length > 0 ? (
         <div className="post-list">
           {posts.map((post) => (
@@ -276,6 +280,7 @@ function BangTinTrangChu({
           ))}
         </div>
       ) : (
+        /* Trạng thái khi danh sách bài viết đang rỗng */
         <div className="panel-card empty-box">
           <p>
             {activeFilterLabel

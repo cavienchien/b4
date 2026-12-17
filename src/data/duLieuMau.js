@@ -1,6 +1,6 @@
 /* ============================================================================
    TỆP: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU TỐI GIẢN CHO MINI SPACE (b4)
-   - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Bạn bè & Danh sách theo dõi)
+   - [MỤC 1] CLASS_FRIENDS (Danh sách người dùng mẫu để tìm kiếm & xem bài)
    - [MỤC 2] INITIAL_POSTS (8 bài viết mẫu: chỉ gồm chữ và/hoặc hình ảnh)
    - [MỤC 3] INITIAL_PROFILE (Hồ sơ CHÂU: tên, ảnh đại diện, trạng thái, Tường kỷ niệm)
    ============================================================================ */
@@ -83,14 +83,6 @@ export const CLASS_FRIENDS = [
     online: false,
     followsMe: false,
   },
-];
-
-// Danh sách mã người dùng mà CHÂU đang theo dõi ban đầu
-export const INITIAL_FOLLOWING_IDS = [
-  "minh-anh",
-  "quoc-bao",
-  "thu-ha",
-  "gia-huy",
 ];
 
 // [MỤC 2] DANH SÁCH BÀI VIẾT MẪU (CHỈ CHỮ VÀ/HOẶC HÌNH ẢNH)

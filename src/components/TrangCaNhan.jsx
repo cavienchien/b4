@@ -1,30 +1,24 @@
 /* ============================================================================
-   TỆP: src/components/TrangCaNhan.jsx — TRANG CÁ NHÂN & TƯỜNG HỒ SƠ (TƯỜNG KỶ NIỆM)
+   TỆP: src/components/TrangCaNhan.jsx — TRANG CÁ NHÂN & TƯỜNG KỶ NIỆM
    Gồm 2 phần gọn gàng:
-   - [PHẦN 1] Khung đầu hồ sơ: Đổi ảnh đại diện, Sửa hồ sơ (tên + trạng thái),
-              nút ⚙️ Cài đặt, và thống kê Đang theo dõi / Người theo dõi / Bạn bè
-   - [PHẦN 2] 2 mục chuyển đổi:
-              + Tường kỷ niệm (tải ảnh từ máy, xem phóng to, xóa ảnh)
-              + Bài viết đã lưu (xem danh sách và bỏ lưu)
+   - [PHẦN 1] Khung đầu hồ sơ: Đổi ảnh đại diện, Sửa hồ sơ (tên + trạng thái), nút ⚙️ Cài đặt
+   - [PHẦN 2] 2 mục chuyển đổi: Tường kỷ niệm (tải ảnh, phóng to, xóa) & Bài viết đã lưu
    ============================================================================ */
 import { useState } from "react";
 
 function TrangCaNhan({
   profile,
-  friends,
-  followingIds,
   savedPosts,
   viewingFriend = null,
   friendPosts = [],
   profileSubTab = "wall",
   onChangeProfileSubTab,
   onBackToMyProfile,
-  onToggleFollow,
   onOpenSettings,
   onUpdateProfile,
   onToggleSavePost,
 }) {
-  // State cục bộ phục vụ sửa hồ sơ, tải ảnh tường, phóng to ảnh và hộp danh sách bạn bè
+  // State cục bộ phục vụ sửa hồ sơ, tải ảnh tường và phóng to ảnh
   const [dangSuaHoSo, setDangSuaHoSo] = useState(false);
   const [oTenHienThi, setOTenHienThi] = useState(profile.name);
   const [oTrangThai, setOTrangThai] = useState(profile.statusBubble);
@@ -35,25 +29,8 @@ function TrangCaNhan({
 
   const [chuThichAnhTuong, setChuThichAnhTuong] = useState("");
   const [anhPhongTo, setAnhPhongTo] = useState(null);
-  const [mucHopKetNoi, setMucHopKetNoi] = useState(null);
 
-  // Tính toán danh sách Đang theo dõi / Người theo dõi / Bạn bè từ State ở App.jsx
-  const danhSachDangTheoDoi = friends.filter((f) =>
-    followingIds.includes(f.id)
-  );
-  const danhSachNguoiTheoDoi = friends.filter((f) => f.followsMe);
-  const danhSachBanBe = friends.filter(
-    (f) => f.followsMe && followingIds.includes(f.id)
-  );
-
-  function layNhanTheoDoi(nguoiDung) {
-    const minhDangTheoDoi = followingIds.includes(nguoiDung.id);
-    if (minhDangTheoDoi && nguoiDung.followsMe) return "🤝 Bạn bè";
-    if (minhDangTheoDoi) return "✓ Đang theo dõi";
-    if (nguoiDung.followsMe) return "Theo dõi lại";
-    return "+ Theo dõi";
-  }
-
+  // Mở biểu mẫu sửa hồ sơ và nạp sẵn dữ liệu hiện tại
   function xuLyBatDauSua() {
     setOTenHienThi(profile.name);
     setOTrangThai(profile.statusBubble);
@@ -86,7 +63,7 @@ function TrangCaNhan({
     e.target.value = "";
   }
 
-  // Tải ảnh mới lên Tường kỷ niệm (cập nhật Immutable: tạo mảng mới [anhMoi, ...cũ])
+  // Tải ảnh mới lên Tường kỷ niệm (Immutable: tạo mảng mới [anhMoi, ...cũ])
   function xuLyTaiAnhLenTuong(e) {
     const tep = e.target.files?.[0];
     if (!tep) return;
@@ -127,22 +104,16 @@ function TrangCaNhan({
     onUpdateProfile({ ...profile, wallPhotos: danhSachCapNhat });
   }
 
-  const danhSachHopKetNoi =
-    mucHopKetNoi === "following"
-      ? danhSachDangTheoDoi
-      : mucHopKetNoi === "followers"
-      ? danhSachNguoiTheoDoi
-      : danhSachBanBe;
-
-  // Chế độ xem trang cá nhân của một người bạn (mở từ Thanh tìm kiếm)
+  // Chế độ xem trang cá nhân của một người dùng khác (mở từ Thanh tìm kiếm)
   if (viewingFriend) {
-    const dangTheoDoiBan = followingIds.includes(viewingFriend.id);
     return (
       <section className="yope-space">
+        {/* Khung thông tin người dùng đang xem */}
         <div className="cosmic-hero">
           <div className="cosmic-planet planet-one" />
           <div className="cosmic-planet planet-two" />
 
+          {/* Nút quay lại trang cá nhân của mình */}
           <div className="hero-top-actions">
             <button
               type="button"
@@ -151,18 +122,9 @@ function TrangCaNhan({
             >
               ← Trang cá nhân của bạn
             </button>
-
-            <button
-              type="button"
-              className={`btn-ghost hero-edit-btn ${
-                dangTheoDoiBan ? "" : "follow-accent-btn"
-              }`}
-              onClick={() => onToggleFollow(viewingFriend.id)}
-            >
-              {layNhanTheoDoi(viewingFriend)}
-            </button>
           </div>
 
+          {/* Ảnh đại diện và dòng trạng thái của người này */}
           <div className="hero-avatar-wrap">
             <div
               className="yope-main-avatar"
@@ -173,10 +135,12 @@ function TrangCaNhan({
             <div className="status-speech-bubble">{viewingFriend.status}</div>
           </div>
 
+          {/* Tên hiển thị và tên tài khoản (@handle) */}
           <div className="neon-name-tag">{viewingFriend.name}</div>
           <p className="yope-handle">{viewingFriend.handle}</p>
         </div>
 
+        {/* Danh sách các bài viết của người này */}
         <div className="panel-card saved-posts-box">
           <h3 className="sub-heading">
             📝 Bài viết của {viewingFriend.name} ({friendPosts.length})
@@ -215,9 +179,11 @@ function TrangCaNhan({
     <section className="yope-space">
       {/* 1. KHUNG ĐẦU HỒ SƠ CÁ NHÂN */}
       <div className="cosmic-hero">
+        {/* Hai hình tròn trang trí nền khung hồ sơ */}
         <div className="cosmic-planet planet-one" />
         <div className="cosmic-planet planet-two" />
 
+        {/* Hàng nút góc phải trên: Sửa hồ sơ & Mở trang Cài đặt */}
         <div className="hero-top-actions">
           <span />
           <div className="hero-right-btns">
@@ -241,6 +207,7 @@ function TrangCaNhan({
           </div>
         </div>
 
+        {/* Ảnh đại diện chính + nút máy ảnh đổi avatar + bong bóng trạng thái */}
         <div className="hero-avatar-wrap">
           <div
             className="yope-main-avatar"
@@ -253,6 +220,7 @@ function TrangCaNhan({
             )}
           </div>
 
+          {/* Bấm biểu tượng máy ảnh để chọn ảnh đại diện mới từ máy tính */}
           <label
             className="avatar-upload-badge"
             title="Đổi ảnh đại diện từ máy tính"
@@ -266,41 +234,15 @@ function TrangCaNhan({
             />
           </label>
 
+          {/* Bong bóng dòng trạng thái cạnh ảnh đại diện */}
           <div className="status-speech-bubble">{profile.statusBubble}</div>
         </div>
 
+        {/* Tên hiển thị và tên tài khoản (@handle) */}
         <div className="neon-name-tag">{profile.name}</div>
         <p className="yope-handle">{profile.handle}</p>
 
-        {/* Thanh thống kê Theo dõi & Bạn bè */}
-        <div className="hero-stats-bar tiktok-stats">
-          <button
-            type="button"
-            className="hero-stat-btn"
-            onClick={() => setMucHopKetNoi("following")}
-          >
-            <strong>{danhSachDangTheoDoi.length}</strong>
-            <span>Đang theo dõi</span>
-          </button>
-          <button
-            type="button"
-            className="hero-stat-btn"
-            onClick={() => setMucHopKetNoi("followers")}
-          >
-            <strong>{danhSachNguoiTheoDoi.length}</strong>
-            <span>Người theo dõi</span>
-          </button>
-          <button
-            type="button"
-            className="hero-stat-btn"
-            onClick={() => setMucHopKetNoi("friends")}
-          >
-            <strong>{danhSachBanBe.length}</strong>
-            <span>Bạn bè</span>
-          </button>
-        </div>
-
-        {/* Biểu mẫu chỉnh sửa Tên hiển thị & Bong bóng trạng thái */}
+        {/* Biểu mẫu sửa Tên & Bong bóng trạng thái (chỉ hiện khi dangSuaHoSo = true) */}
         {dangSuaHoSo && (
           <form className="yope-edit-form" onSubmit={xuLyLuuHoSo}>
             <div className="edit-field">
@@ -326,7 +268,7 @@ function TrangCaNhan({
         )}
       </div>
 
-      {/* 2. THANH CHUYỂN MỤC: TƯỜNG KỶ NIỆM / BÀI VIẾT ĐÃ LƯU */}
+      {/* 2. THANH CHUYỂN MỤC: TƯỜNG KỶ NIỆM <-> BÀI VIẾT ĐÃ LƯU */}
       <div className="profile-sub-tabs">
         <button
           type="button"
@@ -344,9 +286,11 @@ function TrangCaNhan({
         </button>
       </div>
 
-      {/* 2A. TƯỜNG HỒ SƠ (TƯỜNG KỶ NIỆM) */}
+      {/* 3. HIỂN THỊ NỘI DUNG THEO MỤC ĐANG CHỌN (wall hoặc saved) */}
       {mucDangXem === "wall" ? (
+        /* 3A. TƯỜNG HỒ SƠ (TƯỜNG KỶ NIỆM) */
         <div className="my-wall-section">
+          {/* Tiêu đề & số lượng ảnh kỷ niệm */}
           <div className="wall-header-row">
             <h2 className="wall-art-title">TƯỜNG KỶ NIỆM</h2>
             <span className="wall-count-pill">
@@ -354,6 +298,7 @@ function TrangCaNhan({
             </span>
           </div>
 
+          {/* Thanh nhập chú thích + nút chọn ảnh từ máy tải lên tường */}
           <div className="wall-upload-bar">
             <input
               type="text"
@@ -372,6 +317,7 @@ function TrangCaNhan({
             </label>
           </div>
 
+          {/* Lưới ảnh kỷ niệm: duyệt từng ảnh trong profile.wallPhotos */}
           <div className="scrapbook-grid">
             {profile.wallPhotos.map((anh) => (
               <div
@@ -381,6 +327,7 @@ function TrangCaNhan({
                 }`}
                 style={{ transform: `rotate(${anh.rotate}deg)` }}
               >
+                {/* Bấm vào khung ảnh để mở chế độ phóng to */}
                 <div
                   className="scrapbook-media"
                   onClick={() => setAnhPhongTo(anh)}
@@ -398,6 +345,7 @@ function TrangCaNhan({
                   )}
                 </div>
 
+                {/* Chú thích, ngày đăng và nút xóa ảnh */}
                 <div className="scrapbook-meta">
                   <div>
                     <strong>{anh.caption}</strong>
@@ -419,7 +367,7 @@ function TrangCaNhan({
           </div>
         </div>
       ) : (
-        /* 2B. BỘ SƯU TẬP BÀI VIẾT ĐÃ LƯU */
+        /* 3B. BỘ SƯU TẬP BÀI VIẾT ĐÃ LƯU */
         <div className="panel-card saved-posts-box">
           <h3 className="sub-heading">🔖 Bộ sưu tập bài viết đã lưu</h3>
           {savedPosts.length === 0 ? (
@@ -428,6 +376,7 @@ function TrangCaNhan({
               ở Trang chủ để lưu lại những bài hay nhé!
             </p>
           ) : (
+            /* Duyệt từng bài viết đã lưu và cung cấp nút Bỏ lưu */
             <div className="saved-posts-list">
               {savedPosts.map((post) => (
                 <div key={post.id} className="saved-post-item">
@@ -458,89 +407,7 @@ function TrangCaNhan({
         </div>
       )}
 
-      {/* Hộp thoại quản lý Đang theo dõi / Người theo dõi / Bạn bè */}
-      {mucHopKetNoi && (
-        <div
-          className="lightbox-overlay"
-          onClick={() => setMucHopKetNoi(null)}
-        >
-          <div
-            className="activity-detail-modal social-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="share-popover-head">
-              <strong>Kết nối của {profile.name}</strong>
-              <button
-                type="button"
-                className="ig-dropdown-close"
-                onClick={() => setMucHopKetNoi(null)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="social-modal-tabs">
-              <button
-                type="button"
-                className={mucHopKetNoi === "following" ? "active" : ""}
-                onClick={() => setMucHopKetNoi("following")}
-              >
-                Đang theo dõi ({danhSachDangTheoDoi.length})
-              </button>
-              <button
-                type="button"
-                className={mucHopKetNoi === "followers" ? "active" : ""}
-                onClick={() => setMucHopKetNoi("followers")}
-              >
-                Người theo dõi ({danhSachNguoiTheoDoi.length})
-              </button>
-              <button
-                type="button"
-                className={mucHopKetNoi === "friends" ? "active" : ""}
-                onClick={() => setMucHopKetNoi("friends")}
-              >
-                Bạn bè ({danhSachBanBe.length})
-              </button>
-            </div>
-
-            <div className="social-users-list">
-              {danhSachHopKetNoi.length === 0 ? (
-                <p className="empty-saved-text">Danh sách đang trống.</p>
-              ) : (
-                danhSachHopKetNoi.map((nguoiDung) => (
-                  <div key={nguoiDung.id} className="social-user-row">
-                    <div
-                      className="avatar-circle avatar-sm"
-                      style={{ background: nguoiDung.avatarBg }}
-                    >
-                      {nguoiDung.avatarText}
-                    </div>
-                    <div className="classmate-info">
-                      <strong>{nguoiDung.name}</strong>
-                      <span>{nguoiDung.handle}</span>
-                    </div>
-                    <div className="social-row-actions">
-                      <button
-                        type="button"
-                        className={`btn-mini ${
-                          followingIds.includes(nguoiDung.id)
-                            ? ""
-                            : "follow-accent-btn"
-                        }`}
-                        onClick={() => onToggleFollow(nguoiDung.id)}
-                      >
-                        {layNhanTheoDoi(nguoiDung)}
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Khung phóng to ảnh khi bấm vào 1 ảnh trên Tường kỷ niệm */}
+      {/* 4. KHUNG PHÓNG TO ẢNH (chỉ hiện khi người dùng bấm vào 1 ảnh trên Tường kỷ niệm) */}
       {anhPhongTo && (
         <div
           className="lightbox-overlay"
@@ -550,6 +417,7 @@ function TrangCaNhan({
             className="lightbox-content"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Nút đóng ảnh phóng to */}
             <button
               type="button"
               className="lightbox-close"
@@ -567,6 +435,7 @@ function TrangCaNhan({
                 {anhPhongTo.emoji}
               </div>
             )}
+            {/* Chú thích và ngày chụp bên dưới ảnh phóng to */}
             <div className="lightbox-caption">
               <strong>{anhPhongTo.caption}</strong>
               <span>{anhPhongTo.date}</span>
