@@ -70,8 +70,7 @@
 }
 
 .ig-top-bar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: var(--bg-nav);
   backdrop-filter: blur(14px);
