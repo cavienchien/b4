@@ -9,68 +9,34 @@
   background: transparent;
 }
 
-/* Nền vườn hoa tím & ngôi nhà trải liền mạch toàn trang (không lặp khi cuộn hay chụp toàn trang) */
+/* Nền vườn hoa tím & ngôi nhà mờ dịu, chuyển mượt giữa Sáng (ban ngày) và Tối (ban đêm lên đèn) */
 .ambient-scene-bg {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    #e5def7 0%,
-    #efeafa 28%,
-    #f6f3fc 62%,
-    #f1ebf8 100%
-  );
-  transition: background 0.65s ease;
-}
-
-[data-theme="toi"] .ambient-scene-bg {
-  background: linear-gradient(
-    180deg,
-    #15192e 0%,
-    #1d2340 32%,
-    #282f52 68%,
-    #202542 100%
-  );
+  background: var(--bg-page);
 }
 
 .ambient-scene-layer {
   position: absolute;
-  left: -8px;
-  right: -8px;
-  bottom: 0;
-  height: clamp(520px, 62vw, 960px);
+  inset: -12px;
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.55) 22%,
-    #000000 44%,
-    #000000 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.55) 22%,
-    #000000 44%,
-    #000000 100%
-  );
   transition: opacity 0.65s ease, filter 0.65s ease;
   will-change: opacity;
 }
 
 .ambient-scene-layer.layer-day {
-  opacity: 0.88;
-  filter: saturate(0.96);
+  opacity: 0.72;
+  filter: blur(1.4px) saturate(0.92);
 }
 
 .ambient-scene-layer.layer-night {
   opacity: 0;
-  filter: brightness(0.94) contrast(1.04);
+  filter: blur(1.2px) brightness(0.9) contrast(1.04);
 }
 
 [data-theme="toi"] .ambient-scene-layer.layer-day {
@@ -78,28 +44,28 @@
 }
 
 [data-theme="toi"] .ambient-scene-layer.layer-night {
-  opacity: 0.92;
+  opacity: 0.82;
 }
 
-/* Lớp sương mờ nhẹ ở giữa để thẻ bài viết nổi bật rõ ràng trên nền bầu trời & khu vườn */
+/* Lớp sương mờ tập trung nhẹ ở giữa để nội dung luôn rõ ràng, giữ hai rìa hoa & ngôi nhà nhẹ nhàng */
 .ambient-scene-veil {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 58% 92% at 50% 42%,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(249, 245, 255, 0.16) 66%,
-    rgba(244, 239, 255, 0.04) 100%
+    ellipse 54% 96% at 50% 45%,
+    rgba(250, 247, 255, 0.56) 0%,
+    rgba(249, 245, 255, 0.26) 66%,
+    rgba(244, 239, 255, 0.12) 100%
   );
   transition: background 0.65s ease;
 }
 
 [data-theme="toi"] .ambient-scene-veil {
   background: radial-gradient(
-    ellipse 58% 92% at 50% 42%,
-    rgba(13, 14, 28, 0.42) 0%,
-    rgba(15, 16, 34, 0.16) 66%,
-    rgba(10, 11, 22, 0.04) 100%
+    ellipse 54% 96% at 50% 45%,
+    rgba(11, 11, 20, 0.58) 0%,
+    rgba(12, 11, 24, 0.28) 66%,
+    rgba(10, 10, 18, 0.14) 100%
   );
 }
 
