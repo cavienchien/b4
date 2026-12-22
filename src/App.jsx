@@ -25,7 +25,7 @@ import anhNenBanDem from "./assets/images/bg-garden-night.jpg";
 
 // [KHỐI 1] KHÓA LƯU TRÌNH DUYỆT & HÀM HỖ TRỢ
 const KHOA_LUU_TRU = {
-  BAI_VIET: "mini_space_b4_bai_viet_v5",
+  BAI_VIET: "mini_space_b4_bai_viet_v6",
   HO_SO: "mini_space_b4_ho_so_v5",
   GIAO_DIEN: "mini_space_b4_giao_dien_v5",
 };
@@ -80,6 +80,8 @@ function App() {
 
   const [tuKhoaTim, setTuKhoaTim] = useState("");
   const [boLocTimKiem, setBoLocTimKiem] = useState("");
+  const [chuDeChon, setChuDeChon] = useState("Tất cả");
+  const [chiXemDaThich, setChiXemDaThich] = useState(false);
 
   const [moHopDangBai, setMoHopDangBai] = useState(false);
   const [baiDangSua, setBaiDangSua] = useState(null);
@@ -118,6 +120,7 @@ function App() {
             ? {
                 ...bai,
                 noiDung: duLieuGui.noiDung,
+                chuDe: duLieuGui.chuDe || bai.chuDe,
                 hinhAnh: duLieuGui.hinhAnh,
                 daSua: true,
               }
@@ -135,7 +138,7 @@ function App() {
       anhDaiDien: hoSo.anhDaiDien || "",
       mauNen: hoSo.mauNen,
       gioDang: layGioHienTai(),
-      chuDe: "Bài mới",
+      chuDe: duLieuGui.chuDe || "Chia sẻ",
       noiDung: duLieuGui.noiDung,
       luotThichGoc: 0,
       luotThich: 0,
@@ -306,21 +309,35 @@ function App() {
     setGiaoDien("sang");
     setTuKhoaTim("");
     setBoLocTimKiem("");
+    setChuDeChon("Tất cả");
+    setChiXemDaThich(false);
     setMaNguoiDangXem(null);
     setTrangDangMo("trangChu");
   }
 
-  // Danh sách bài viết sau khi lọc theo từ khóa tìm kiếm (nếu có)
-  const baiVietDaLoc = boLocTimKiem
-    ? danhSachBaiViet.filter((bai) => {
-        const tuKhoa = boDauTiengViet(boLocTimKiem);
-        return (
-          boDauTiengViet(bai.noiDung || "").includes(tuKhoa) ||
-          boDauTiengViet(bai.tacGia || "").includes(tuKhoa) ||
-          boDauTiengViet(bai.chuDe || "").includes(tuKhoa)
-        );
-      })
-    : danhSachBaiViet;
+  // Đặt lại toàn bộ bộ lọc (chủ đề, bài đã thích và từ khóa tìm kiếm)
+  function xuLyXoaTatCaBoLoc() {
+    setChuDeChon("Tất cả");
+    setChiXemDaThich(false);
+    setTuKhoaTim("");
+    setBoLocTimKiem("");
+  }
+
+  // Danh sách bài viết sau khi kết hợp lọc theo chủ đề, bài đã thích và từ khóa tìm kiếm
+  const baiVietDaLoc = danhSachBaiViet.filter((bai) => {
+    const khopChuDe = chuDeChon === "Tất cả" || bai.chuDe === chuDeChon;
+    const khopDaThich = !chiXemDaThich || bai.daThich;
+    const tuKhoa = boDauTiengViet(boLocTimKiem);
+    const khopTimKiem =
+      !tuKhoa ||
+      boDauTiengViet(bai.noiDung || "").includes(tuKhoa) ||
+      boDauTiengViet(bai.tacGia || "").includes(tuKhoa) ||
+      boDauTiengViet(bai.chuDe || "").includes(tuKhoa);
+    return khopChuDe && khopDaThich && khopTimKiem;
+  });
+
+  const dangCoBoLoc =
+    chuDeChon !== "Tất cả" || chiXemDaThich || Boolean(boLocTimKiem);
 
   const nhanBoLoc = boLocTimKiem
     ? `Đang lọc theo từ khóa: "${boLocTimKiem}"`
@@ -373,14 +390,17 @@ function App() {
             hoSo={hoSo}
             danhSachBaiViet={baiVietDaLoc}
             tongSoBai={danhSachBaiViet.length}
+            moHopDangBai={moHopDangBai}
+            chuDeChon={chuDeChon}
+            chiXemDaThich={chiXemDaThich}
+            dangCoBoLoc={dangCoBoLoc}
             nhanBoLoc={nhanBoLoc}
-            khiXoaBoLoc={() => {
-              setTuKhoaTim("");
-              setBoLocTimKiem("");
-            }}
+            khiDoiChuDe={setChuDeChon}
+            khiDoiChiXemDaThich={setChiXemDaThich}
+            khiXoaBoLoc={xuLyXoaTatCaBoLoc}
             khiMoDangBai={() => {
               setBaiDangSua(null);
-              setMoHopDangBai(true);
+              setMoHopDangBai((v) => !v);
             }}
             khiThichBai={xuLyThichBai}
             khiNhanDupThich={xuLyNhanDupThich}

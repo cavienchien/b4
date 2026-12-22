@@ -82,7 +82,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "MA",
     mauNen: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
     gioDang: "08:30",
-    chuDe: "Lập trình",
+    chuDe: "Công nghệ",
     noiDung:
       "Hôm nay bắt đầu học React + Vite! Cảm giác chia nhỏ từng phần giao diện rồi ghép lại thật sự rất cuốn.",
     luotThichGoc: 14,
@@ -106,11 +106,11 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "QB",
     mauNen: "linear-gradient(135deg, #06b6d4, #2563eb)",
     gioDang: "09:20",
-    chuDe: "Thiết kế giao diện",
+    chuDe: "Công nghệ",
     noiDung:
       "Mình vừa tạo thành phần đầu tiên và thử phối tông màu dịu nhẹ cho giao diện. Trông tối giản mà dễ nhìn hẳn!",
-    luotThichGoc: 11,
-    luotThich: 11,
+    luotThichGoc: 50,
+    luotThich: 50,
     daThich: false,
     daLuu: false,
     hinhAnh: anhBai2,
@@ -154,7 +154,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "HN",
     mauNen: "linear-gradient(135deg, #f59e0b, #ef4444)",
     gioDang: "10:15",
-    chuDe: "Cà phê",
+    chuDe: "Chia sẻ",
     noiDung:
       "Truyền dữ liệu giữa các thành phần giúp tái sử dụng giao diện siêu gọn. Sáng nay ra quán quen làm ly bạc xỉu ngồi làm hết bài thực hành.",
     luotThichGoc: 9,
@@ -171,7 +171,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "TH",
     mauNen: "linear-gradient(135deg, #ec4899, #8b5cf6)",
     gioDang: "11:30",
-    chuDe: "Góc học tập",
+    chuDe: "Học tập",
     noiDung:
       "Trạng thái thay đổi, giao diện cập nhật tức thì! Dọn lại góc bàn học tông hồng tím cho có thêm động lực.",
     luotThichGoc: 22,
@@ -195,7 +195,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "GH",
     mauNen: "linear-gradient(135deg, #10b981, #0ea5e9)",
     gioDang: "13:45",
-    chuDe: "Hoạt động lớp",
+    chuDe: "Chia sẻ",
     noiDung:
       "Cùng xây dựng MINI SPACE với cả lớp ngoài sân trường nắng đẹp nào!",
     luotThichGoc: 16,
@@ -219,7 +219,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "NL",
     mauNen: "linear-gradient(135deg, #f43f5e, #fb923c)",
     gioDang: "15:10",
-    chuDe: "Ẩm thực",
+    chuDe: "Chia sẻ",
     noiDung:
       "Tự thưởng ly trà sữa trân châu đường đen đủ vị sau khi sửa xong lỗi giao diện 🧋✨",
     luotThichGoc: 25,
@@ -236,7 +236,7 @@ export const BAI_VIET_MAU = [
     chuDaiDien: "GH",
     mauNen: "linear-gradient(135deg, #10b981, #0ea5e9)",
     gioDang: "22:15",
-    chuDe: "Động lực",
+    chuDe: "Học tập",
     noiDung:
       "Góc học khuya cùng đèn mặt trăng và tách ca cao nóng. Chúc cả lớp hoàn thành bài thật xuất sắc 🌙🚀",
     luotThichGoc: 29,

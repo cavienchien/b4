@@ -1,12 +1,4 @@
-/* ============================================================================
-   TỆP: src/components/BangTinTrangChu.jsx — TRANG CHỦ BẢNG TIN MINI SPACE
-   Gồm 2 thành phần rõ ràng:
-   - TheBaiViet     : Hiển thị 1 bài viết (chữ + ảnh, 1 nút Thích rào cứng tối đa 1 lần,
-                      nút Sửa, Xóa, Lưu và danh sách bình luận đơn giản)
-   - BangTinTrangChu: Thanh mở hộp đăng bài + thanh bộ lọc tìm kiếm + danh sách TheBaiViet
-   ============================================================================ */
 import { useState } from "react";
-
 // Thẻ hiển thị 1 bài viết (chỉ gồm chữ + ảnh, thích 1 lần, bình luận 1 cấp)
 function TheBaiViet({
   baiViet,
@@ -20,6 +12,8 @@ function TheBaiViet({
 }) {
   const [hieuUngTim, setHieuUngTim] = useState(false);
   const [noiDungBinhLuan, setNoiDungBinhLuan] = useState("");
+  const [moRong, setMoRong] = useState(false);
+  const laBaiDai = (baiViet.noiDung || "").length > 120;
 
   // Khi nhấp đúp vào ảnh: thích bài (tối đa 1 lần) và bật hiệu ứng tim bay
   function xuLyNhanDupAnh() {
@@ -37,10 +31,7 @@ function TheBaiViet({
   }
 
   return (
-    <article
-      className="panel-card ig-post-card"
-      id={`bai-viet-${baiViet.ma}`}
-    >
+    <article className="panel-card ig-post-card" id={`bai-viet-${baiViet.ma}`}>
       {/* Đầu bài viết: Ảnh đại diện + tên tác giả + giờ đăng */}
       <div className="ig-post-header">
         <div className="ig-author">
@@ -71,8 +62,25 @@ function TheBaiViet({
         </div>
       </div>
 
-      {/* Nội dung chữ của bài viết */}
-      {baiViet.noiDung && <p className="post-body-text">{baiViet.noiDung}</p>}
+      {/* Nội dung chữ của bài viết (Bài 3: Xem thêm / Thu gọn với bài > 120 ký tự) */}
+      {baiViet.noiDung && (
+        <div className="post-body-wrap">
+          <p className="post-body-text">
+            {moRong || !laBaiDai
+              ? baiViet.noiDung
+              : baiViet.noiDung.slice(0, 120) + "..."}
+          </p>
+          {laBaiDai && (
+            <button
+              type="button"
+              className="btn-link read-more-btn"
+              onClick={() => setMoRong((v) => !v)}
+            >
+              {moRong ? "Thu gọn" : "Xem thêm"}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Hình ảnh bài viết (nếu có) — hỗ trợ nhấp đúp thả tim */}
       {baiViet.hinhAnh && (
@@ -123,7 +131,7 @@ function TheBaiViet({
                 : "Bấm để thích bài viết này"
             }
           >
-            {baiViet.daThich ? "❤️ Đã thích" : "🤍 Thích"}
+            {baiViet.daThich ? "♥ Đã thích" : "♡ Thích"} ({baiViet.luotThich})
           </button>
 
           {/* Nút Sửa: chỉ hiện với bài viết do chính bạn đăng */}
@@ -202,11 +210,69 @@ function TheBaiViet({
   );
 }
 
+// Danh sách bài viết (Bài 1: dùng nhánh if trước return khi bảng tin trống)
+function DanhSachBaiViet({
+  hoSo,
+  danhSachBaiViet,
+  tongSoBai,
+  dangCoBoLoc,
+  khiThichBai,
+  khiNhanDupThich,
+  khiLuuBai,
+  khiThemBinhLuan,
+  khiSuaBai,
+  khiXoaBai,
+  khiKhoiPhucBai,
+}) {
+  if (danhSachBaiViet.length === 0) {
+    return (
+      <div className="panel-card empty-feed">
+        <p>Chưa có bài viết nào. Hãy đăng bài đầu tiên!</p>
+        {!dangCoBoLoc && tongSoBai === 0 && (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={khiKhoiPhucBai}
+          >
+            ↺ Khôi phục lại danh sách bài viết mẫu
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="post-list">
+      {danhSachBaiViet.map((bai) => (
+        <TheBaiViet
+          key={bai.ma}
+          baiViet={bai}
+          laBaiCuaToi={
+            !bai.maTacGia || bai.maTacGia === "chau" || bai.tacGia === hoSo.ten
+          }
+          khiThichBai={khiThichBai}
+          khiNhanDupThich={khiNhanDupThich}
+          khiLuuBai={khiLuuBai}
+          khiThemBinhLuan={khiThemBinhLuan}
+          khiSuaBai={khiSuaBai}
+          khiXoaBai={khiXoaBai}
+        />
+      ))}
+    </div>
+  );
+}
+
 function BangTinTrangChu({
   hoSo,
   danhSachBaiViet,
   tongSoBai,
+  moHopDangBai,
+  chuDeChon,
+  chiXemDaThich,
+  dangCoBoLoc,
   nhanBoLoc,
+  khiDoiChuDe,
+  khiDoiChiXemDaThich,
   khiXoaBoLoc,
   khiMoDangBai,
   khiThichBai,
@@ -219,7 +285,7 @@ function BangTinTrangChu({
 }) {
   return (
     <section className="feed-container">
-      {/* 1. Thanh mở hộp đăng bài */}
+      {/* 1. Thanh mở / đóng biểu mẫu đăng bài (Bài 2: toán tử ? : và &&) */}
       <div className="panel-card compact-composer-bar">
         <div className="fb-chat-avatar-wrap">
           {hoSo.anhDaiDien ? (
@@ -229,10 +295,7 @@ function BangTinTrangChu({
               className="avatar-circle avatar-img"
             />
           ) : (
-            <div
-              className="avatar-circle"
-              style={{ background: hoSo.mauNen }}
-            >
+            <div className="avatar-circle" style={{ background: hoSo.mauNen }}>
               {hoSo.chuDaiDien}
             </div>
           )}
@@ -251,60 +314,71 @@ function BangTinTrangChu({
           className="btn-primary compact-post-btn"
           onClick={khiMoDangBai}
         >
-          + Đăng
+          {moHopDangBai ? "Đóng biểu mẫu" : "Tạo bài viết"}
         </button>
       </div>
 
-      {/* Thanh báo bộ lọc đang bật (khi tìm kiếm từ Thanh tiêu đề) */}
-      {nhanBoLoc && (
-        <div className="panel-card filter-banner">
-          <span>{nhanBoLoc}</span>
-          <button type="button" className="btn-mini" onClick={khiXoaBoLoc}>
-            ✕ Xóa bộ lọc
-          </button>
-        </div>
-      )}
-
-      {/* 2. Danh sách bài viết (hoặc thông báo trống + nút khôi phục mẫu) */}
-      {danhSachBaiViet.length > 0 ? (
-        <div className="post-list">
-          {danhSachBaiViet.map((bai) => (
-            <TheBaiViet
-              key={bai.ma}
-              baiViet={bai}
-              laBaiCuaToi={
-                !bai.maTacGia ||
-                bai.maTacGia === "chau" ||
-                bai.tacGia === hoSo.ten
-              }
-              khiThichBai={khiThichBai}
-              khiNhanDupThich={khiNhanDupThich}
-              khiLuuBai={khiLuuBai}
-              khiThemBinhLuan={khiThemBinhLuan}
-              khiSuaBai={khiSuaBai}
-              khiXoaBai={khiXoaBai}
-            />
-          ))}
-        </div>
-      ) : (
-        /* Trạng thái khi danh sách bài viết đang rỗng */
-        <div className="panel-card empty-box">
-          <p>
-            {nhanBoLoc
-              ? "Không tìm thấy bài viết nào khớp với bộ lọc hiện tại."
-              : `Hiện chưa có bài viết nào (${tongSoBai} bài).`}
-          </p>
-          {!nhanBoLoc && (
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={khiKhoiPhucBai}
+      {/* 2. Thanh lọc chủ đề, lọc bài đã thích, bộ đếm & nút Xóa bộ lọc (Bài 4, 5C & Mục 10) */}
+      <div className="panel-card feed-filter-bar">
+        <div className="feed-filter-controls">
+          <div className="topic-filter-group">
+            <label htmlFor="topic-filter">Chủ đề:</label>
+            <select
+              id="topic-filter"
+              className="topic-select"
+              value={chuDeChon}
+              onChange={(suKien) => khiDoiChuDe(suKien.target.value)}
             >
-              ↺ Khôi phục lại danh sách bài viết mẫu
+              <option value="Tất cả">Tất cả</option>
+              <option value="Học tập">Học tập</option>
+              <option value="Công nghệ">Công nghệ</option>
+              <option value="Chia sẻ">Chia sẻ</option>
+            </select>
+          </div>
+
+          <label className="liked-filter-label">
+            <input
+              type="checkbox"
+              checked={chiXemDaThich}
+              onChange={(suKien) => khiDoiChiXemDaThich(suKien.target.checked)}
+            />
+            <span>Chỉ xem bài đã thích</span>
+          </label>
+        </div>
+
+        <div className="feed-filter-meta">
+          <span className="filter-count">
+            Đang hiển thị {danhSachBaiViet.length}/{tongSoBai} bài viết
+          </span>
+          {dangCoBoLoc && (
+            <button type="button" className="btn-mini" onClick={khiXoaBoLoc}>
+              ✕ Xóa bộ lọc
             </button>
           )}
         </div>
+      </div>
+
+      {/* Thanh báo từ khóa tìm kiếm đang bật (nếu tìm từ Thanh tiêu đề) */}
+      {nhanBoLoc && (
+        <div className="panel-card filter-banner">
+          <span>{nhanBoLoc}</span>
+        </div>
       )}
+
+      {/* 3. Danh sách bài viết (hoặc thông báo bảng tin trống từ Bài 1) */}
+      <DanhSachBaiViet
+        hoSo={hoSo}
+        danhSachBaiViet={danhSachBaiViet}
+        tongSoBai={tongSoBai}
+        dangCoBoLoc={dangCoBoLoc}
+        khiThichBai={khiThichBai}
+        khiNhanDupThich={khiNhanDupThich}
+        khiLuuBai={khiLuuBai}
+        khiThemBinhLuan={khiThemBinhLuan}
+        khiSuaBai={khiSuaBai}
+        khiXoaBai={khiXoaBai}
+        khiKhoiPhucBai={khiKhoiPhucBai}
+      />
     </section>
   );
 }

@@ -8,7 +8,9 @@ import { useState } from "react";
 
 function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
   const [noiDung, setNoiDung] = useState(baiDangSua?.noiDung || "");
+  const [chuDe, setChuDe] = useState(baiDangSua?.chuDe || "Chia sẻ");
   const [hinhAnh, setHinhAnh] = useState(baiDangSua?.hinhAnh || "");
+  const [loi, setLoi] = useState("");
 
   // Đọc hình ảnh người dùng chọn từ máy tính thành chuỗi Base64 để hiển thị & lưu
   function xuLyChonAnh(suKien) {
@@ -23,11 +25,16 @@ function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
   // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback khiLuuBai
   function xuLyGuiBai(suKien) {
     suKien.preventDefault();
-    if (!noiDung.trim() && !hinhAnh) return;
+    if (!noiDung.trim() && !hinhAnh) {
+      setLoi("Vui lòng nhập nội dung hoặc chọn hình ảnh trước khi đăng!");
+      return;
+    }
 
+    setLoi("");
     khiLuuBai({
       ma: baiDangSua?.ma || null,
       noiDung: noiDung.trim(),
+      chuDe,
       hinhAnh,
     });
     khiDong();
@@ -82,14 +89,35 @@ function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
             </div>
           </div>
 
+          {/* Chọn chủ đề bài viết */}
+          <div className="composer-topic-row">
+            <label htmlFor="composer-topic">Chủ đề:</label>
+            <select
+              id="composer-topic"
+              className="topic-select"
+              value={chuDe}
+              onChange={(suKien) => setChuDe(suKien.target.value)}
+            >
+              <option value="Học tập">Học tập</option>
+              <option value="Công nghệ">Công nghệ</option>
+              <option value="Chia sẻ">Chia sẻ</option>
+            </select>
+          </div>
+
           {/* Ô nhập nội dung chữ của bài viết */}
           <textarea
             rows={4}
             placeholder="Bạn đang nghĩ gì? Nhập chữ hoặc chọn thêm hình ảnh..."
             value={noiDung}
-            onChange={(suKien) => setNoiDung(suKien.target.value)}
+            onChange={(suKien) => {
+              setNoiDung(suKien.target.value);
+              if (loi) setLoi("");
+            }}
             autoFocus
           />
+
+          {/* Thông báo lỗi validation khi biểu mẫu rỗng */}
+          {loi && <p className="composer-error">{loi}</p>}
 
           {/* Khung xem trước ảnh đã chọn + nút Gỡ ảnh */}
           {hinhAnh && (
