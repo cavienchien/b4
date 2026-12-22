@@ -399,7 +399,7 @@ function BangTinTrangChu({
       {/* 4. Góp ý Footer (giữ đủ bảng tự kiểm tra Buổi 6 → Buổi 7) */}
       <footer className="panel-card feedback-footer">
         <div className="feedback-footer-head">
-          <strong>💬 Góp ý Footer</strong>
+          <strong>💬 Góp ý</strong>
           <span>MINI SPACE · Ứng dụng Web</span>
         </div>
         <form className="feedback-footer-form" onSubmit={xuLyGuiGopY}>
