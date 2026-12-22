@@ -283,6 +283,22 @@ function BangTinTrangChu({
   khiXoaBai,
   khiKhoiPhucBai,
 }) {
+  const [noiDungGopY, setNoiDungGopY] = useState("");
+  const [loiGopY, setLoiGopY] = useState("");
+  const [thongBaoGopY, setThongBaoGopY] = useState("");
+
+  function xuLyGuiGopY(suKien) {
+    suKien.preventDefault();
+    if (!noiDungGopY.trim()) {
+      setLoiGopY("Vui lòng nhập nội dung góp ý trước khi gửi!");
+      setThongBaoGopY("");
+      return;
+    }
+    setLoiGopY("");
+    setThongBaoGopY(`Cảm ơn ${hoSo.ten} đã gửi góp ý: "${noiDungGopY.trim()}"`);
+    setNoiDungGopY("");
+  }
+
   return (
     <section className="feed-container">
       {/* 1. Thanh mở / đóng biểu mẫu đăng bài (Bài 2: toán tử ? : và &&) */}
@@ -379,6 +395,30 @@ function BangTinTrangChu({
         khiXoaBai={khiXoaBai}
         khiKhoiPhucBai={khiKhoiPhucBai}
       />
+
+      {/* 4. Góp ý Footer (giữ đủ bảng tự kiểm tra Buổi 6 → Buổi 7) */}
+      <footer className="panel-card feedback-footer">
+        <div className="feedback-footer-head">
+          <strong>💬 Góp ý Footer</strong>
+          <span>MINI SPACE · Ứng dụng Web</span>
+        </div>
+        <form className="feedback-footer-form" onSubmit={xuLyGuiGopY}>
+          <input
+            type="text"
+            placeholder="Nhập góp ý của bạn cho MINI SPACE..."
+            value={noiDungGopY}
+            onChange={(suKien) => {
+              setNoiDungGopY(suKien.target.value);
+              if (loiGopY) setLoiGopY("");
+            }}
+          />
+          <button type="submit" className="btn-primary feedback-submit-btn">
+            Gửi góp ý
+          </button>
+        </form>
+        {loiGopY && <p className="composer-error">{loiGopY}</p>}
+        {thongBaoGopY && <p className="feedback-success">{thongBaoGopY}</p>}
+      </footer>
     </section>
   );
 }

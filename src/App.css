@@ -3896,3 +3896,62 @@ textarea:focus {
   border-radius: 10px;
   padding: 8px 12px;
 }
+
+.feedback-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.feedback-footer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.feedback-footer-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.feedback-footer-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-footer-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card-soft);
+  color: var(--text-main);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.feedback-footer-form input:focus {
+  border-color: var(--primary);
+}
+
+.feedback-submit-btn {
+  padding: 9px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.feedback-success {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #059669;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
