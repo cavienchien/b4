@@ -266,13 +266,21 @@ function BangTinTrangChu({
   hoSo,
   danhSachBaiViet,
   tongSoBai,
+  soBaiApi = 0,
+  soBaiCucBo = 0,
   moHopDangBai,
+  hienBangTin = true,
+  dangTaiApi = false,
+  loiTaiApi = "",
+  dangTaiLaiApi = false,
   chuDeChon,
   chiXemDaThich,
   dangCoBoLoc,
   nhanBoLoc,
   khiDoiChuDe,
   khiDoiChiXemDaThich,
+  khiBatTatBangTin,
+  khiTaiLaiApi,
   khiXoaBoLoc,
   khiMoDangBai,
   khiThichBai,
@@ -366,13 +374,50 @@ function BangTinTrangChu({
           <span className="filter-count">
             Đang hiển thị {danhSachBaiViet.length}/{tongSoBai} bài viết
           </span>
+          {soBaiApi > 0 && (
+            <span className="count-pill api-pill">API: {soBaiApi}</span>
+          )}
+          {soBaiCucBo > 0 && (
+            <span className="count-pill local-pill">Cục bộ: {soBaiCucBo}</span>
+          )}
           {dangCoBoLoc && (
             <button type="button" className="btn-mini" onClick={khiXoaBoLoc}>
               ✕ Xóa bộ lọc
             </button>
           )}
         </div>
+
+        {/* Hàng nút điều khiển Buổi 8: Ẩn/Hiện bảng tin & Tải lại từ API */}
+        <div className="api-toolbar-row">
+          <button
+            type="button"
+            className="btn-mini"
+            onClick={khiBatTatBangTin}
+          >
+            {hienBangTin ? "Ẩn bảng tin" : "Hiện bảng tin"}
+          </button>
+          <button
+            type="button"
+            className="btn-mini"
+            onClick={khiTaiLaiApi}
+            disabled={dangTaiLaiApi}
+          >
+            {dangTaiLaiApi ? "Đang tải lại..." : "🔄 Tải lại từ API"}
+          </button>
+        </div>
       </div>
+
+      {/* Trạng thái Loading / Error khi gọi GET REST API (Buổi 8) */}
+      {dangTaiApi && (
+        <p className="panel-card api-status-msg" role="status">
+          Đang tải bài viết từ API...
+        </p>
+      )}
+      {loiTaiApi && (
+        <p className="panel-card composer-error" role="alert">
+          {loiTaiApi}. Đang dùng dữ liệu mẫu.
+        </p>
+      )}
 
       {/* Thanh báo từ khóa tìm kiếm đang bật (nếu tìm từ Thanh tiêu đề) */}
       {nhanBoLoc && (
@@ -382,19 +427,21 @@ function BangTinTrangChu({
       )}
 
       {/* 3. Danh sách bài viết (hoặc thông báo bảng tin trống từ Bài 1) */}
-      <DanhSachBaiViet
-        hoSo={hoSo}
-        danhSachBaiViet={danhSachBaiViet}
-        tongSoBai={tongSoBai}
-        dangCoBoLoc={dangCoBoLoc}
-        khiThichBai={khiThichBai}
-        khiNhanDupThich={khiNhanDupThich}
-        khiLuuBai={khiLuuBai}
-        khiThemBinhLuan={khiThemBinhLuan}
-        khiSuaBai={khiSuaBai}
-        khiXoaBai={khiXoaBai}
-        khiKhoiPhucBai={khiKhoiPhucBai}
-      />
+      {hienBangTin && (
+        <DanhSachBaiViet
+          hoSo={hoSo}
+          danhSachBaiViet={danhSachBaiViet}
+          tongSoBai={tongSoBai}
+          dangCoBoLoc={dangCoBoLoc}
+          khiThichBai={khiThichBai}
+          khiNhanDupThich={khiNhanDupThich}
+          khiLuuBai={khiLuuBai}
+          khiThemBinhLuan={khiThemBinhLuan}
+          khiSuaBai={khiSuaBai}
+          khiXoaBai={khiXoaBai}
+          khiKhoiPhucBai={khiKhoiPhucBai}
+        />
+      )}
 
       {/* 4. Góp ý Footer (giữ đủ bảng tự kiểm tra Buổi 6 → Buổi 7) */}
       <footer className="panel-card feedback-footer">

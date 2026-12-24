@@ -20,6 +20,7 @@ import {
   DANH_SACH_NGUOI_DUNG,
   HO_SO_MAU,
 } from "./data/duLieuMau";
+import { getPosts, sendPost } from "./services/postService";
 import anhNenBanNgay from "./assets/images/bg-garden-day.jpg";
 import anhNenBanDem from "./assets/images/bg-garden-night.jpg";
 
@@ -85,6 +86,14 @@ function App() {
 
   const [moHopDangBai, setMoHopDangBai] = useState(false);
   const [baiDangSua, setBaiDangSua] = useState(null);
+  const [hienBangTin, setHienBangTin] = useState(true);
+
+  // State kết nối REST API (Buổi 8: GET, POST, Loading, Error)
+  const [dangTaiApi, setDangTaiApi] = useState(true);
+  const [loiTaiApi, setLoiTaiApi] = useState("");
+  const [dangTaiLaiApi, setDangTaiLaiApi] = useState(false);
+  const [dangGuiBai, setDangGuiBai] = useState(false);
+  const [loiGuiBai, setLoiGuiBai] = useState("");
 
   const [danhSachBaiViet, setDanhSachBaiViet] = useState(() =>
     docTuBoNho(KHOA_LUU_TRU.BAI_VIET, BAI_VIET_MAU)
@@ -111,8 +120,55 @@ function App() {
     document.title = `MINI SPACE - ${danhSachBaiViet.length} bài viết`;
   }, [danhSachBaiViet.length]);
 
-  // [KHỐI 3] XỬ LÝ BÀI VIẾT (ĐĂNG / SỬA CHỮ+ẢNH, RÀO CỨNG 1 LƯỢT THÍCH, LƯU, BÌNH LUẬN, XÓA)
-  function xuLyLuuBaiViet(duLieuGui) {
+  // Gọi GET lấy 5 bài viết từ REST API khi mở ứng dụng (có AbortController & chống trùng ID)
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function taiBaiVietTuApi() {
+      try {
+        setDangTaiApi(true);
+        setLoiTaiApi("");
+        const baiApi = await getPosts(controller.signal);
+        setDanhSachBaiViet((truoc) => {
+          const maDaCo = new Set(truoc.map((bai) => bai.ma));
+          const baiApiMoi = baiApi.filter((bai) => !maDaCo.has(bai.ma));
+          return [...truoc, ...baiApiMoi];
+        });
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setLoiTaiApi(err.message || "Không tải được bài viết");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setDangTaiApi(false);
+        }
+      }
+    }
+
+    taiBaiVietTuApi();
+    return () => controller.abort();
+  }, []);
+
+  // Nút "Tải lại từ API" có trạng thái Loading riêng và tránh thêm trùng ID bài API
+  async function xuLyTaiLaiApi() {
+    try {
+      setDangTaiLaiApi(true);
+      setLoiTaiApi("");
+      const baiApi = await getPosts();
+      setDanhSachBaiViet((truoc) => {
+        const maDaCo = new Set(truoc.map((bai) => bai.ma));
+        const baiApiMoi = baiApi.filter((bai) => !maDaCo.has(bai.ma));
+        return [...truoc, ...baiApiMoi];
+      });
+    } catch (err) {
+      setLoiTaiApi(err.message || "Không tải được bài viết");
+    } finally {
+      setDangTaiLaiApi(false);
+    }
+  }
+
+  // [KHỐI 3] XỬ LÝ BÀI VIẾT (ĐĂNG POST API / SỬA CHỮ+ẢNH, RÀO CỨNG 1 LƯỢT THÍCH, LƯU, BÌNH LUẬN, XÓA)
+  async function xuLyLuuBaiViet(duLieuGui) {
     if (duLieuGui.ma) {
       setDanhSachBaiViet((truoc) =>
         truoc.map((bai) =>
@@ -127,27 +183,42 @@ function App() {
             : bai
         )
       );
-      return;
+      return true;
     }
 
-    const baiMoi = {
-      ma: Date.now(),
-      maTacGia: "chau",
-      tacGia: hoSo.ten,
-      chuDaiDien: hoSo.bieuTuong || hoSo.chuDaiDien,
-      anhDaiDien: hoSo.anhDaiDien || "",
-      mauNen: hoSo.mauNen,
-      gioDang: layGioHienTai(),
-      chuDe: duLieuGui.chuDe || "Chia sẻ",
-      noiDung: duLieuGui.noiDung,
-      luotThichGoc: 0,
-      luotThich: 0,
-      daThich: false,
-      daLuu: false,
-      hinhAnh: duLieuGui.hinhAnh || "",
-      binhLuan: [],
-    };
-    setDanhSachBaiViet((truoc) => [baiMoi, ...truoc]);
+    try {
+      setDangGuiBai(true);
+      setLoiGuiBai("");
+      await sendPost(duLieuGui);
+
+      const baiMoi = {
+        ma: `local-${Date.now()}`,
+        maTacGia: "chau",
+        tacGia: hoSo.ten,
+        chuDaiDien: hoSo.bieuTuong || hoSo.chuDaiDien,
+        anhDaiDien: hoSo.anhDaiDien || "",
+        mauNen: hoSo.mauNen,
+        gioDang: layGioHienTai(),
+        chuDe: duLieuGui.chuDe || "Chia sẻ",
+        noiDung: duLieuGui.noiDung,
+        luotThichGoc: 0,
+        luotThich: 0,
+        daThich: false,
+        daLuu: false,
+        hinhAnh: duLieuGui.hinhAnh || "",
+        binhLuan: [],
+      };
+      setDanhSachBaiViet((truoc) => [baiMoi, ...truoc]);
+      setHienBangTin(true);
+      setChuDeChon("Tất cả");
+      setChiXemDaThich(false);
+      return true;
+    } catch (err) {
+      setLoiGuiBai(err.message || "Gửi bài viết thất bại");
+      return false;
+    } finally {
+      setDangGuiBai(false);
+    }
   }
 
   // Rào cứng tối đa 1 lượt thích / bài viết (luôn tính từ luotThichGoc + 0 hoặc +1)
@@ -336,6 +407,11 @@ function App() {
     return khopChuDe && khopDaThich && khopTimKiem;
   });
 
+  const soBaiApi = danhSachBaiViet.filter((bai) =>
+    String(bai.ma).startsWith("api-")
+  ).length;
+  const soBaiCucBo = danhSachBaiViet.length - soBaiApi;
+
   const dangCoBoLoc =
     chuDeChon !== "Tất cả" || chiXemDaThich || Boolean(boLocTimKiem);
 
@@ -390,16 +466,25 @@ function App() {
             hoSo={hoSo}
             danhSachBaiViet={baiVietDaLoc}
             tongSoBai={danhSachBaiViet.length}
+            soBaiApi={soBaiApi}
+            soBaiCucBo={soBaiCucBo}
             moHopDangBai={moHopDangBai}
+            hienBangTin={hienBangTin}
+            dangTaiApi={dangTaiApi}
+            loiTaiApi={loiTaiApi}
+            dangTaiLaiApi={dangTaiLaiApi}
             chuDeChon={chuDeChon}
             chiXemDaThich={chiXemDaThich}
             dangCoBoLoc={dangCoBoLoc}
             nhanBoLoc={nhanBoLoc}
             khiDoiChuDe={setChuDeChon}
             khiDoiChiXemDaThich={setChiXemDaThich}
+            khiBatTatBangTin={() => setHienBangTin((v) => !v)}
+            khiTaiLaiApi={xuLyTaiLaiApi}
             khiXoaBoLoc={xuLyXoaTatCaBoLoc}
             khiMoDangBai={() => {
               setBaiDangSua(null);
+              setLoiGuiBai("");
               setMoHopDangBai((v) => !v);
             }}
             khiThichBai={xuLyThichBai}
@@ -458,9 +543,12 @@ function App() {
         <HopDangSuaBai
           hoSo={hoSo}
           baiDangSua={baiDangSua}
+          dangGuiBai={dangGuiBai}
+          loiGuiBai={loiGuiBai}
           khiDong={() => {
             setMoHopDangBai(false);
             setBaiDangSua(null);
+            setLoiGuiBai("");
           }}
           khiLuuBai={xuLyLuuBaiViet}
         />

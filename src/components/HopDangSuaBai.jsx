@@ -6,7 +6,14 @@
    ============================================================================ */
 import { useState } from "react";
 
-function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
+function HopDangSuaBai({
+  hoSo,
+  baiDangSua,
+  dangGuiBai = false,
+  loiGuiBai = "",
+  khiDong,
+  khiLuuBai,
+}) {
   const [noiDung, setNoiDung] = useState(baiDangSua?.noiDung || "");
   const [chuDe, setChuDe] = useState(baiDangSua?.chuDe || "Chia sẻ");
   const [hinhAnh, setHinhAnh] = useState(baiDangSua?.hinhAnh || "");
@@ -22,22 +29,28 @@ function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
     suKien.target.value = "";
   }
 
-  // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback khiLuuBai
-  function xuLyGuiBai(suKien) {
+  // Gửi dữ liệu bài viết (chữ / ảnh) lên App.jsx qua callback async khiLuuBai
+  // Chỉ đóng & reset Form khi gửi thành công (giữ nguyên nội dung nếu POST lỗi để thử lại)
+  async function xuLyGuiBai(suKien) {
     suKien.preventDefault();
+    if (dangGuiBai) return;
     if (!noiDung.trim() && !hinhAnh) {
       setLoi("Vui lòng nhập nội dung hoặc chọn hình ảnh trước khi đăng!");
       return;
     }
 
     setLoi("");
-    khiLuuBai({
+    const thanhCong = await khiLuuBai({
       ma: baiDangSua?.ma || null,
       noiDung: noiDung.trim(),
       chuDe,
       hinhAnh,
     });
-    khiDong();
+    if (thanhCong !== false) {
+      setNoiDung("");
+      setHinhAnh("");
+      khiDong();
+    }
   }
 
   return (
@@ -61,8 +74,12 @@ function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
           <strong>
             {baiDangSua ? "Chỉnh sửa bài viết" : "Tạo bài viết mới"}
           </strong>
-          <button type="submit" className="btn-link composer-submit">
-            {baiDangSua ? "Lưu" : "Đăng"}
+          <button
+            type="submit"
+            className="btn-link composer-submit"
+            disabled={dangGuiBai}
+          >
+            {dangGuiBai ? "Đang gửi..." : baiDangSua ? "Lưu" : "Đăng"}
           </button>
         </div>
 
@@ -116,8 +133,22 @@ function HopDangSuaBai({ hoSo, baiDangSua, khiDong, khiLuuBai }) {
             autoFocus
           />
 
-          {/* Thông báo lỗi validation khi biểu mẫu rỗng */}
-          {loi && <p className="composer-error">{loi}</p>}
+          {/* Trạng thái đang gửi POST và thông báo lỗi validation / API */}
+          {dangGuiBai && (
+            <p className="api-status-msg" role="status">
+              Đang gửi bài viết...
+            </p>
+          )}
+          {loi && (
+            <p className="composer-error" role="alert">
+              {loi}
+            </p>
+          )}
+          {loiGuiBai && (
+            <p className="composer-error" role="alert">
+              {loiGuiBai}
+            </p>
+          )}
 
           {/* Khung xem trước ảnh đã chọn + nút Gỡ ảnh */}
           {hinhAnh && (
