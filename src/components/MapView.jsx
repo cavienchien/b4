@@ -29,9 +29,12 @@ function MapView({ onLocationChange }) {
   const callbackRef = useRef(onLocationChange);
 
   // Đọc Public Token từ file .env.local (biến bắt đầu bằng VITE_ mới dùng được ở front-end)
+  // Token thật của Mapbox luôn có dạng JWT gồm 3 phần: pk.eyJ...
   const token = (import.meta.env.VITE_MAPBOX_TOKEN || "").trim();
   const isTokenValid =
-    token.startsWith("pk.") && token !== "pk.DAN_TOKEN_PUBLIC_CUA_BAN";
+    token.startsWith("pk.") &&
+    token !== "pk.DAN_TOKEN_PUBLIC_CUA_BAN" &&
+    token.split(".").length >= 3;
 
   // Luôn đồng bộ hàm onLocationChange mới nhất vào callbackRef
   useEffect(() => {
