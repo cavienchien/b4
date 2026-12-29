@@ -4024,6 +4024,129 @@ textarea:focus {
   overflow: hidden;
 }
 
+/* Ô tìm kiếm Mapbox Geocoder (đè lại rule input[type="text"] toàn cục để không bị lệch icon & luôn sáng rõ trên bản đồ) */
+.map-container .mapboxgl-ctrl-geocoder {
+  width: 265px;
+  min-width: 230px;
+  max-width: calc(100% - 64px);
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+  font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.map-container .mapboxgl-ctrl-geocoder:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.18), 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.map-container .mapboxgl-ctrl-geocoder--input,
+.map-container .mapboxgl-ctrl-geocoder--input:focus {
+  width: 100%;
+  height: 42px;
+  padding: 8px 36px 8px 42px;
+  background: transparent;
+  color: #0f172a;
+  border: none;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: none;
+  outline: none;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--input::placeholder {
+  color: #64748b;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--icon-search {
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: #1d4ed8;
+  pointer-events: none;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--pin-right > .mapboxgl-ctrl-geocoder--button {
+  top: 50%;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  transform: translateY(-50%);
+  background: transparent;
+  border-radius: 50%;
+  line-height: 26px;
+  text-align: center;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--pin-right > .mapboxgl-ctrl-geocoder--button:hover {
+  background: #f1f5f9;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--icon-close {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  fill: #64748b;
+  vertical-align: middle;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--button:hover .mapboxgl-ctrl-geocoder--icon-close {
+  fill: #0f172a;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--pin-right > .mapboxgl-ctrl-geocoder--icon-loading {
+  top: 8px;
+  right: 8px;
+  margin: 0;
+}
+
+/* Danh sách gợi ý địa điểm xổ xuống */
+.map-container .mapboxgl-ctrl-geocoder .suggestions {
+  margin-top: 6px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  font-size: 13.5px;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .suggestions > li > a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #1e293b;
+}
+
+.map-container .mapboxgl-ctrl-geocoder .suggestions > .active > a,
+.map-container .mapboxgl-ctrl-geocoder .suggestions > li > a:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--suggestion-title {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--suggestion-address {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.map-container .mapboxgl-ctrl-geocoder--powered-by {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
 .map-selected-info {
   margin-top: 10px;
   display: flex;
@@ -4099,7 +4222,21 @@ textarea:focus {
   flex-direction: column;
   gap: 16px;
   position: sticky;
-  top: 84px;
+  top: 16px;
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.home-side-col::-webkit-scrollbar {
+  width: 4px;
+}
+
+.home-side-col::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
 }
 
 .side-card {
@@ -4311,6 +4448,8 @@ textarea:focus {
 
   .home-side-col {
     position: static;
+    max-height: none;
+    overflow-y: visible;
   }
 
   .home-side-right {
