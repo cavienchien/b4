@@ -29,7 +29,9 @@ function MapView({ onLocationChange }) {
   const callbackRef = useRef(onLocationChange);
 
   // Đọc Public Token từ file .env.local (biến bắt đầu bằng VITE_ mới dùng được ở front-end)
-  const token = import.meta.env.VITE_MAPBOX_TOKEN;
+  const token = (import.meta.env.VITE_MAPBOX_TOKEN || "").trim();
+  const isTokenValid =
+    token.startsWith("pk.") && token !== "pk.DAN_TOKEN_PUBLIC_CUA_BAN";
 
   // Luôn đồng bộ hàm onLocationChange mới nhất vào callbackRef
   useEffect(() => {
@@ -38,8 +40,8 @@ function MapView({ onLocationChange }) {
 
   // Khởi tạo bản đồ Mapbox và dọn dẹp khi component bị ẩn (unmount)
   useEffect(() => {
-    // Nếu thiếu token hoặc thẻ div chưa gắn vào DOM thì dừng lại
-    if (!token || !containerRef.current) return;
+    // Nếu thiếu token hoặc đang dùng token mẫu thì dừng lại, tránh crash cả app
+    if (!isTokenValid || !containerRef.current) return;
 
     // 1. Tạo bản đồ Mapbox (tối ưu hiệu năng: tắt fade/antialias để giảm lag GPU)
     const map = new mapboxgl.Map({
@@ -63,21 +65,24 @@ function MapView({ onLocationChange }) {
     markerRef.current = marker;
 
     // 4. Thêm ô tìm kiếm địa điểm (Bài 4 — đặt SAU khi đã tạo marker)
-    const geocoder = new MapboxGeocoder({
-      accessToken: token,
-      mapboxgl,
-      marker: false, // Tắt marker mặc định của geocoder để dùng chung marker màu đỏ ở trên
-      placeholder: "Tìm địa điểm...",
-    });
-    map.addControl(geocoder, "top-left");
-
-    // Khi người dùng chọn 1 địa điểm từ kết quả tìm kiếm
+    let geocoder = null;
     function handleGeocodeResult(event) {
       const [lng, lat] = event.result.center;
       marker.setLngLat([lng, lat]);
       callbackRef.current?.({ lng, lat });
     }
-    geocoder.on("result", handleGeocodeResult);
+    try {
+      geocoder = new MapboxGeocoder({
+        accessToken: token,
+        mapboxgl,
+        marker: false, // Tắt marker mặc định của geocoder để dùng chung marker màu đỏ ở trên
+        placeholder: "Tìm địa điểm...",
+      });
+      map.addControl(geocoder, "top-left");
+      geocoder.on("result", handleGeocodeResult);
+    } catch (err) {
+      console.warn("Không khởi tạo được Geocoder:", err);
+    }
 
     // 5. Khi người dùng nhấn (click) lên bản đồ -> dời ghim và báo tọa độ về App
     function selectPoint(event) {
@@ -89,20 +94,20 @@ function MapView({ onLocationChange }) {
 
     // 6. Cleanup: chạy khi ẩn bản đồ (unmount) để gỡ sự kiện và giải phóng bộ nhớ
     return () => {
-      geocoder.off("result", handleGeocodeResult);
+      geocoder?.off("result", handleGeocodeResult);
       map.off("click", selectPoint);
       marker.remove();
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, [token]);
+  }, [isTokenValid, token]);
 
-  // Nếu chưa cấu hình token thì hiện thông báo rõ ràng, phần còn lại của app vẫn chạy bình thường
-  if (!token) {
+  // Nếu chưa cấu hình token hợp lệ thì hiện thông báo rõ ràng, phần còn lại của app vẫn chạy bình thường
+  if (!isTokenValid) {
     return (
       <p className="composer-error" role="alert">
-        Chưa cấu hình VITE_MAPBOX_TOKEN.
+        Chưa cấu hình VITE_MAPBOX_TOKEN hợp lệ trong file .env.local (hiện đang là token mẫu hoặc trống).
       </p>
     );
   }
