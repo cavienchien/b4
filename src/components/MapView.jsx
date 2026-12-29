@@ -19,7 +19,7 @@ import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 // Sau khi đảo lại thành [kinh độ, vĩ độ]:
 const HCM = [106.660172, 10.762622];
 
-function MapView({ onLocationChange }) {
+function MapView({ onLocationChange, focusLocation = null }) {
   // Ref trỏ tới thẻ <div> thật trong DOM để Mapbox vẽ bản đồ vào đây
   const containerRef = useRef(null);
   // Ref giữ instance của bản đồ và ghim (Marker)
@@ -58,28 +58,49 @@ function MapView({ onLocationChange }) {
     });
     mapRef.current = map;
 
-    // 2. Thêm nút điều khiển phóng to / thu nhỏ / xoay bản đồ
+    // 2. Thêm nút điều khiển phóng to / thu nhỏ / xoay bản đồ & định vị GPS
     map.addControl(new mapboxgl.NavigationControl());
+    const geolocate = new mapboxgl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: false,
+      showUserLocation: true,
+    });
+    map.addControl(geolocate);
+
+    function handleGeolocate(event) {
+      const { longitude: lng, latitude: lat } = event.coords;
+      marker.setLngLat([lng, lat]);
+      callbackRef.current?.({ lng, lat, placeName: "Vị trí hiện tại của bạn" });
+    }
+    geolocate.on("geolocate", handleGeolocate);
 
     // 3. Tạo ghim (Marker) màu đỏ mặc định tại trung tâm TP.HCM
+    const startCoords = focusLocation
+      ? [focusLocation.lng, focusLocation.lat]
+      : HCM;
     const marker = new mapboxgl.Marker({ color: "#e63946" })
-      .setLngLat(HCM)
+      .setLngLat(startCoords)
       .addTo(map);
     markerRef.current = marker;
+    if (focusLocation) {
+      map.setCenter(startCoords);
+      map.setZoom(14);
+    }
 
     // 4. Thêm ô tìm kiếm địa điểm (Bài 4 — đặt SAU khi đã tạo marker)
     let geocoder = null;
     function handleGeocodeResult(event) {
       const [lng, lat] = event.result.center;
+      const placeName = event.result.place_name || "";
       marker.setLngLat([lng, lat]);
-      callbackRef.current?.({ lng, lat });
+      callbackRef.current?.({ lng, lat, placeName });
     }
     try {
       geocoder = new MapboxGeocoder({
         accessToken: token,
         mapboxgl,
         marker: false, // Tắt marker mặc định của geocoder để dùng chung marker màu đỏ ở trên
-        placeholder: "Tìm địa điểm...",
+        placeholder: "Tìm địa điểm tại Việt Nam...",
       });
       map.addControl(geocoder, "top-left");
       geocoder.on("result", handleGeocodeResult);
@@ -97,6 +118,7 @@ function MapView({ onLocationChange }) {
 
     // 6. Cleanup: chạy khi ẩn bản đồ (unmount) để gỡ sự kiện và giải phóng bộ nhớ
     return () => {
+      geolocate.off("geolocate", handleGeolocate);
       geocoder?.off("result", handleGeocodeResult);
       map.off("click", selectPoint);
       marker.remove();
@@ -105,6 +127,14 @@ function MapView({ onLocationChange }) {
       markerRef.current = null;
     };
   }, [isTokenValid, token]);
+
+  // Khi bấm xem vị trí từ 1 bài viết -> bay mượt tới tọa độ đó và dời ghim
+  useEffect(() => {
+    if (!focusLocation || !mapRef.current || !markerRef.current) return;
+    const coords = [focusLocation.lng, focusLocation.lat];
+    markerRef.current.setLngLat(coords);
+    mapRef.current.flyTo({ center: coords, zoom: 14, duration: 700 });
+  }, [focusLocation]);
 
   // Nếu chưa cấu hình token hợp lệ thì hiện thông báo rõ ràng, phần còn lại của app vẫn chạy bình thường
   if (!isTokenValid) {

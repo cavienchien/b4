@@ -4,8 +4,13 @@
    2. caNhan   — Trang cá nhân (biểu tượng người dùng)
    ============================================================================ */
 
-// Thanh điều hướng cố định ở đáy màn hình, nhận trang đang mở và hàm đổi trang
-function ThanhDieuHuongDay({ trangDangMo, khiChuyenTrang }) {
+// Thanh điều hướng cố định ở đáy màn hình: Trang chủ, Cá nhân và nút chuyển Sáng / Tối
+function ThanhDieuHuongDay({
+  trangDangMo,
+  khiChuyenTrang,
+  giaoDien = "sang",
+  khiDoiGiaoDien,
+}) {
   // Danh sách 2 mục điều hướng chính
   const danhSachMuc = [
     {
@@ -80,6 +85,54 @@ function ThanhDieuHuongDay({ trangDangMo, khiChuyenTrang }) {
             </button>
           );
         })}
+        {/* Nút chuyển nhanh giao diện Sáng / Tối nằm chung thanh điều hướng đáy */}
+        {khiDoiGiaoDien && (
+          <button
+            type="button"
+            className="ig-nav-item"
+            onClick={khiDoiGiaoDien}
+            title={
+              giaoDien === "sang"
+                ? "Chuyển sang giao diện Tối"
+                : "Chuyển sang giao diện Sáng"
+            }
+            aria-label="Đổi giao diện Sáng / Tối"
+          >
+            <span className="ig-nav-icon-wrap">
+              {giaoDien === "sang" ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              )}
+            </span>
+            <span className="ig-nav-text">
+              {giaoDien === "sang" ? "Tối" : "Sáng"}
+            </span>
+          </button>
+        )}
       </div>
     </nav>
   );

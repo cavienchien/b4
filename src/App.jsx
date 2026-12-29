@@ -414,7 +414,8 @@ function App() {
       !tuKhoa ||
       boDauTiengViet(bai.noiDung || "").includes(tuKhoa) ||
       boDauTiengViet(bai.tacGia || "").includes(tuKhoa) ||
-      boDauTiengViet(bai.chuDe || "").includes(tuKhoa);
+      boDauTiengViet(bai.chuDe || "").includes(tuKhoa) ||
+      boDauTiengViet(bai.location?.placeName || "").includes(tuKhoa);
     return khopChuDe && khopDaThich && khopTimKiem;
   });
 
@@ -506,6 +507,16 @@ function App() {
               setLoiGuiBai("");
               setMoHopDangBai(true);
             }}
+            khiXemViTriTrenBanDo={(location) => {
+              if (!location) return;
+              setSelectedLocation(location);
+              setShowMap(true);
+              setTimeout(() => {
+                document
+                  .getElementById("map-panel-section")
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 120);
+            }}
             dangTaiApi={dangTaiApi}
             loiTaiApi={loiTaiApi}
             dangTaiLaiApi={dangTaiLaiApi}
@@ -568,10 +579,14 @@ function App() {
         )}
       </main>
 
-      {/* Tầng 4: Thanh điều hướng cố định ở đáy màn hình (Trang chủ & Cá nhân) */}
+      {/* Tầng 4: Thanh điều hướng cố định ở đáy màn hình (Trang chủ, Cá nhân & Đổi Sáng/Tối) */}
       <ThanhDieuHuongDay
         trangDangMo={trangDangMo === "caiDat" ? "caNhan" : trangDangMo}
         khiChuyenTrang={xuLyChuyenTrang}
+        giaoDien={giaoDien}
+        khiDoiGiaoDien={() =>
+          setGiaoDien((truoc) => (truoc === "sang" ? "toi" : "sang"))
+        }
       />
 
       {/* Tầng 5: Hộp nổi Đăng / Sửa bài viết (chỉ gắn vào DOM khi moHopDangBai = true) */}

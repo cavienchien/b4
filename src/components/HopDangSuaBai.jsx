@@ -26,7 +26,33 @@ function HopDangSuaBai({
     baiDangSua ? baiDangSua.location || null : viTriDinhKem || null
   );
   const [moBanDoChonViTri, setMoBanDoChonViTri] = useState(false);
+  const [dangLayGps, setDangLayGps] = useState(false);
   const [loi, setLoi] = useState("");
+
+  // Lấy nhanh tọa độ GPS hiện tại của trình duyệt (1 click)
+  function xuLyLayViTriHienTai() {
+    if (!navigator.geolocation) {
+      setLoi("Trình duyệt không hỗ trợ định vị GPS.");
+      return;
+    }
+    setDangLayGps(true);
+    setLoi("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setViTriChon({
+          lng: pos.coords.longitude,
+          lat: pos.coords.latitude,
+          placeName: "Vị trí hiện tại của bạn",
+        });
+        setDangLayGps(false);
+      },
+      () => {
+        setLoi("Không lấy được vị trí GPS (hãy cấp quyền vị trí hoặc chọn trên bản đồ).");
+        setDangLayGps(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
 
   // Đọc hình ảnh người dùng chọn từ máy tính thành chuỗi Base64 để hiển thị & lưu
   function xuLyChonAnh(suKien) {
@@ -185,8 +211,11 @@ function HopDangSuaBai({
           {viTriChon && (
             <div className="composer-location-preview">
               <span>
-                📍 Đã đính kèm vị trí: {viTriChon.lat.toFixed(5)},{" "}
-                {viTriChon.lng.toFixed(5)}
+                📍{" "}
+                {viTriChon.placeName
+                  ? `${viTriChon.placeName} · `
+                  : "Đã đính kèm vị trí: "}
+                {viTriChon.lat.toFixed(5)}, {viTriChon.lng.toFixed(5)}
               </span>
               <button
                 type="button"
@@ -209,7 +238,10 @@ function HopDangSuaBai({
                   <p className="api-status-msg">Đang tải bản đồ chọn vị trí...</p>
                 }
               >
-                <MapView onLocationChange={setViTriChon} />
+                <MapView
+                  onLocationChange={setViTriChon}
+                  focusLocation={viTriChon}
+                />
               </Suspense>
               <p className="composer-map-hint">
                 Nhấn lên bản đồ hoặc tìm địa điểm để gắn vị trí vào bài viết.
@@ -217,7 +249,7 @@ function HopDangSuaBai({
             </div>
           )}
 
-          {/* Thanh công cụ: Chọn hình ảnh & Chọn vị trí */}
+          {/* Thanh công cụ: Chọn hình ảnh, Vị trí hiện tại & Chọn trên bản đồ */}
           <div className="composer-tools-bar">
             <label className="btn-ghost file-label">
               🖼️ Chọn hình ảnh
@@ -231,9 +263,17 @@ function HopDangSuaBai({
             <button
               type="button"
               className="btn-ghost"
+              onClick={xuLyLayViTriHienTai}
+              disabled={dangLayGps}
+            >
+              {dangLayGps ? "⏳ Đang định vị..." : "🎯 Vị trí hiện tại"}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
               onClick={() => setMoBanDoChonViTri((v) => !v)}
             >
-              {moBanDoChonViTri ? "🗺️ Ẩn bản đồ" : "📍 Chọn vị trí"}
+              {moBanDoChonViTri ? "🗺️ Ẩn bản đồ" : "📍 Chọn trên bản đồ"}
             </button>
           </div>
         </div>

@@ -11,6 +11,7 @@ function TheBaiViet({
   khiThemBinhLuan,
   khiSuaBai,
   khiXoaBai,
+  khiXemViTriTrenBanDo,
 }) {
   const [hieuUngTim, setHieuUngTim] = useState(false);
   const [noiDungBinhLuan, setNoiDungBinhLuan] = useState("");
@@ -100,12 +101,18 @@ function TheBaiViet({
         </div>
       )}
 
-      {/* Hiển thị vị trí đính kèm từ Mapbox nếu bài viết có location (Bài tập mở rộng Buổi 9) */}
+      {/* Hiển thị vị trí đính kèm từ Mapbox — bấm vào để mở & bay bản đồ tới đúng vị trí bài viết */}
       {baiViet.location && (
-        <p className="post-location-badge">
-          📍 Có vị trí đính kèm ({baiViet.location.lat.toFixed(5)},{" "}
-          {baiViet.location.lng.toFixed(5)})
-        </p>
+        <button
+          type="button"
+          className="post-location-badge"
+          onClick={() => khiXemViTriTrenBanDo?.(baiViet.location)}
+          title="Nhấn để xem vị trí này trên bản đồ"
+        >
+          📍 Có vị trí đính kèm
+          {baiViet.location.placeName ? ` · ${baiViet.location.placeName}` : ""}{" "}
+          ({baiViet.location.lat.toFixed(5)}, {baiViet.location.lng.toFixed(5)})
+        </button>
       )}
 
       {/* Thống kê lượt thích & số bình luận */}
@@ -233,6 +240,7 @@ function DanhSachBaiViet({
   khiSuaBai,
   khiXoaBai,
   khiKhoiPhucBai,
+  khiXemViTriTrenBanDo,
 }) {
   if (danhSachBaiViet.length === 0) {
     return (
@@ -266,6 +274,7 @@ function DanhSachBaiViet({
           khiThemBinhLuan={khiThemBinhLuan}
           khiSuaBai={khiSuaBai}
           khiXoaBai={khiXoaBai}
+          khiXemViTriTrenBanDo={khiXemViTriTrenBanDo}
         />
       ))}
     </div>
@@ -290,6 +299,7 @@ function BangTinTrangChu({
   khiBatTatBanDo,
   khiChonViTri,
   khiDungViTriChoBaiDang,
+  khiXemViTriTrenBanDo,
   dangTaiApi = false,
   loiTaiApi = "",
   dangTaiLaiApi = false,
@@ -520,17 +530,24 @@ function BangTinTrangChu({
 
       {/* Vùng hiển thị bản đồ Mapbox (Buổi 9: chỉ mount khi showMap = true) */}
       {showMap && (
-        <section className="panel-card map-panel">
+        <section id="map-panel-section" className="panel-card map-panel">
           <h2>Bản đồ cộng đồng Letters Social Mini</h2>
           <Suspense
             fallback={<p className="api-status-msg">Đang tải bản đồ...</p>}
           >
-            <MapView onLocationChange={khiChonViTri} />
+            <MapView
+              onLocationChange={khiChonViTri}
+              focusLocation={selectedLocation}
+            />
           </Suspense>
           {selectedLocation ? (
             <div className="map-selected-info">
               <p>
-                Đã chọn: {selectedLocation.lat.toFixed(5)},{" "}
+                Đã chọn:{" "}
+                {selectedLocation.placeName
+                  ? `${selectedLocation.placeName} · `
+                  : ""}
+                {selectedLocation.lat.toFixed(5)},{" "}
                 {selectedLocation.lng.toFixed(5)}
               </p>
               <button
@@ -580,6 +597,7 @@ function BangTinTrangChu({
           khiSuaBai={khiSuaBai}
           khiXoaBai={khiXoaBai}
           khiKhoiPhucBai={khiKhoiPhucBai}
+          khiXemViTriTrenBanDo={khiXemViTriTrenBanDo}
         />
       )}
 
