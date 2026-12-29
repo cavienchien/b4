@@ -4002,7 +4002,8 @@ textarea:focus {
    CSS BỔ SUNG CHO BUỔI 9 — BẢN ĐỒ MAPBOX & VỊ TRÍ ĐÍNH KÈM
    ============================================================================ */
 .map-panel {
-  background: #fff;
+  background: var(--bg-card, #fff);
+  color: var(--text-main, #0f172a);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   padding: 18px;
