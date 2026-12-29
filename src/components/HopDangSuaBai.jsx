@@ -8,6 +8,7 @@ import { useState } from "react";
 
 function HopDangSuaBai({
   hoSo,
+  tacGiaDangChon,
   baiDangSua,
   viTriDinhKem = null,
   khiBoViTriDinhKem,
@@ -88,26 +89,31 @@ function HopDangSuaBai({
 
         <div className="composer-body">
           {/* Thông tin người đang đăng bài */}
-          <div className="composer-author">
-            {hoSo.anhDaiDien ? (
-              <img
-                src={hoSo.anhDaiDien}
-                alt={hoSo.ten}
-                className="avatar-circle avatar-img"
-              />
-            ) : (
-              <div
-                className="avatar-circle"
-                style={{ background: hoSo.mauNen }}
-              >
-                {hoSo.chuDaiDien}
+          {(() => {
+            const nguoiDang = baiDangSua ? hoSo : tacGiaDangChon || hoSo;
+            return (
+              <div className="composer-author">
+                {nguoiDang.anhDaiDien ? (
+                  <img
+                    src={nguoiDang.anhDaiDien}
+                    alt={nguoiDang.ten}
+                    className="avatar-circle avatar-img"
+                  />
+                ) : (
+                  <div
+                    className="avatar-circle"
+                    style={{ background: nguoiDang.mauNen }}
+                  >
+                    {nguoiDang.chuDaiDien}
+                  </div>
+                )}
+                <div>
+                  <strong>{nguoiDang.ten}</strong>
+                  <span>{nguoiDang.taiKhoan}</span>
+                </div>
               </div>
-            )}
-            <div>
-              <strong>{hoSo.ten}</strong>
-              <span>{hoSo.taiKhoan}</span>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Chọn chủ đề bài viết */}
           <div className="composer-topic-row">

@@ -273,6 +273,11 @@ function DanhSachBaiViet({
 
 function BangTinTrangChu({
   hoSo,
+  tacGiaDangChon,
+  danhSachNguoiDung = [],
+  maNguoiDangBai = "chau",
+  khiChonNguoiDang,
+  tatCaBaiViet,
   danhSachBaiViet,
   tongSoBai,
   soBaiApi = 0,
@@ -321,20 +326,104 @@ function BangTinTrangChu({
     setNoiDungGopY("");
   }
 
+  const nguonThongKe = tatCaBaiViet || danhSachBaiViet;
+  const topBaiNhieuLike = [...nguonThongKe]
+    .sort((a, b) => (b.luotThich || 0) - (a.luotThich || 0))
+    .slice(0, 4);
+
+  const thongKeChuDe = Object.entries(
+    nguonThongKe.reduce((acc, bai) => {
+      const tenChuDe = bai.chuDe || "Chia sẻ";
+      acc[tenChuDe] = (acc[tenChuDe] || 0) + 1;
+      return acc;
+    }, {})
+  ).sort((a, b) => b[1] - a[1]);
+
+  const danhSachChonUser = [
+    {
+      ma: "chau",
+      ten: hoSo.ten,
+      taiKhoan: hoSo.taiKhoan || "@chau",
+      chuDaiDien: hoSo.bieuTuong || hoSo.chuDaiDien,
+      anhDaiDien: hoSo.anhDaiDien || "",
+      mauNen: hoSo.mauNen,
+    },
+    ...danhSachNguoiDung,
+  ];
+
+  const userDangChon = tacGiaDangChon || hoSo;
+
+  function cuonToiBaiViet(maBai) {
+    const el = document.getElementById(`bai-viet-${maBai}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return (
-    <section className="feed-container">
+    <div className="home-3col-layout">
+      {/* CỘT TRÁI: Top bài viết nhiều like & Chủ đề nhiều người đăng */}
+      <aside className="home-side-col home-side-left">
+        <div className="panel-card side-card">
+          <h3 className="side-card-title">🔥 Top bài nhiều like</h3>
+          <ul className="side-top-list">
+            {topBaiNhieuLike.map((bai, idx) => (
+              <li key={bai.ma}>
+                <button
+                  type="button"
+                  className="side-top-item"
+                  onClick={() => cuonToiBaiViet(bai.ma)}
+                >
+                  <span className="side-rank">{idx + 1}</span>
+                  <div className="side-top-info">
+                    <strong>{bai.tacGia}</strong>
+                    <span>
+                      {(bai.noiDung || "Bài viết hình ảnh").slice(0, 38)}
+                      {(bai.noiDung || "").length > 38 ? "..." : ""}
+                    </span>
+                  </div>
+                  <span className="side-like-pill">♥ {bai.luotThich || 0}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="panel-card side-card">
+          <h3 className="side-card-title">🏷️ Chủ đề nổi bật</h3>
+          <div className="side-topic-list">
+            {thongKeChuDe.map(([tenChuDe, soLuong]) => (
+              <button
+                key={tenChuDe}
+                type="button"
+                className={`side-topic-item ${chuDeChon === tenChuDe ? "active" : ""}`}
+                onClick={() =>
+                  khiDoiChuDe(chuDeChon === tenChuDe ? "Tất cả" : tenChuDe)
+                }
+              >
+                <span>{tenChuDe}</span>
+                <span className="side-topic-count">{soLuong} bài</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* CỘT GIỮA: Bảng tin chính */}
+      <section className="feed-container">
       {/* 1. Thanh mở / đóng biểu mẫu đăng bài (Bài 2: toán tử ? : và &&) */}
       <div className="panel-card compact-composer-bar">
         <div className="fb-chat-avatar-wrap">
-          {hoSo.anhDaiDien ? (
+          {userDangChon.anhDaiDien ? (
             <img
-              src={hoSo.anhDaiDien}
-              alt={hoSo.ten}
+              src={userDangChon.anhDaiDien}
+              alt={userDangChon.ten}
               className="avatar-circle avatar-img"
             />
           ) : (
-            <div className="avatar-circle" style={{ background: hoSo.mauNen }}>
-              {hoSo.chuDaiDien}
+            <div
+              className="avatar-circle"
+              style={{ background: userDangChon.mauNen }}
+            >
+              {userDangChon.chuDaiDien}
             </div>
           )}
         </div>
@@ -344,7 +433,7 @@ function BangTinTrangChu({
           className="compact-composer-trigger"
           onClick={khiMoDangBai}
         >
-          {hoSo.ten} ơi, viết bài mới hoặc chia sẻ hình ảnh...
+          {userDangChon.ten} ơi, viết bài mới hoặc chia sẻ hình ảnh...
         </button>
 
         <button
@@ -512,7 +601,59 @@ function BangTinTrangChu({
         {loiGopY && <p className="composer-error">{loiGopY}</p>}
         {thongBaoGopY && <p className="feedback-success">{thongBaoGopY}</p>}
       </footer>
-    </section>
+      </section>
+
+      {/* CỘT PHẢI: Chọn user để đăng bài */}
+      <aside className="home-side-col home-side-right">
+        <div className="panel-card side-card">
+          <h3 className="side-card-title">👤 Chọn user để đăng</h3>
+          <p className="side-card-desc">
+            Đang đăng với tư cách: <strong>{userDangChon.ten}</strong>
+          </p>
+          <ul className="side-user-list">
+            {danhSachChonUser.map((user) => {
+              const dangChon = user.ma === maNguoiDangBai;
+              return (
+                <li key={user.ma}>
+                  <button
+                    type="button"
+                    className={`side-user-item ${dangChon ? "active" : ""}`}
+                    onClick={() => khiChonNguoiDang?.(user.ma)}
+                  >
+                    {user.anhDaiDien ? (
+                      <img
+                        src={user.anhDaiDien}
+                        alt={user.ten}
+                        className="side-user-avatar"
+                      />
+                    ) : (
+                      <span
+                        className="side-user-avatar"
+                        style={{ background: user.mauNen }}
+                      >
+                        {user.chuDaiDien}
+                      </span>
+                    )}
+                    <div className="side-user-meta">
+                      <strong>{user.ten}</strong>
+                      <span>{user.taiKhoan}</span>
+                    </div>
+                    {dangChon && <span className="side-user-check">✓</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            className="btn-primary side-post-btn"
+            onClick={khiMoDangBai}
+          >
+            Đăng với tên {userDangChon.tenNgan || userDangChon.ten}
+          </button>
+        </div>
+      </aside>
+    </div>
   );
 }
 

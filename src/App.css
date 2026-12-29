@@ -4059,3 +4059,243 @@ textarea:focus {
     height: 280px;
   }
 }
+
+/* ============================================================================
+   BỐ CỤC 3 CỘT TRANG CHỦ (Trái: Top like & Chủ đề | Giữa: Feed | Phải: Chọn user)
+   Sử dụng lại biến màu của .panel-card để hài hòa với phông nền Sáng/Tối
+   ============================================================================ */
+.ig-main-container.tab-trangChu,
+.ig-main-container.tab-home {
+  max-width: 1280px;
+}
+
+.home-3col-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+
+.home-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 84px;
+}
+
+.side-card {
+  padding: 16px;
+}
+
+.side-card-title {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.side-card-desc {
+  margin: -4px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Cột trái: Top bài nhiều like */
+.side-top-list,
+.side-user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-top-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.side-top-item:hover {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.side-rank {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+}
+
+.side-top-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-top-info strong {
+  font-size: 12.5px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-top-info span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-like-pill {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Cột trái: Chủ đề nổi bật */
+.side-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.side-topic-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-main);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.side-topic-item:hover {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.side-topic-item.active {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(139, 92, 246, 0.4);
+  font-weight: 600;
+}
+
+.side-topic-count {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Cột phải: Chọn user để đăng */
+.side-user-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.side-user-item:hover {
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.side-user-item.active {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.side-user-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.side-user-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-user-meta strong {
+  font-size: 13px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-user-meta span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.side-user-check {
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.side-post-btn {
+  width: 100%;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+@media (max-width: 1024px) {
+  .home-3col-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .home-side-col {
+    position: static;
+  }
+
+  .home-side-right {
+    order: -1;
+  }
+}

@@ -95,6 +95,9 @@ function App() {
   const [dangGuiBai, setDangGuiBai] = useState(false);
   const [loiGuiBai, setLoiGuiBai] = useState("");
 
+  // State chọn user để đăng bài (cột phải trang chủ)
+  const [maNguoiDangBai, setMaNguoiDangBai] = useState("chau");
+
   // State bản đồ Mapbox & vị trí chọn trên bản đồ (Buổi 9)
   const [showMap, setShowMap] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -198,11 +201,11 @@ function App() {
 
       const baiMoi = {
         ma: `local-${Date.now()}`,
-        maTacGia: "chau",
-        tacGia: hoSo.ten,
-        chuDaiDien: hoSo.bieuTuong || hoSo.chuDaiDien,
-        anhDaiDien: hoSo.anhDaiDien || "",
-        mauNen: hoSo.mauNen,
+        maTacGia: tacGiaDangChon.ma,
+        tacGia: tacGiaDangChon.ten,
+        chuDaiDien: tacGiaDangChon.bieuTuong || tacGiaDangChon.chuDaiDien,
+        anhDaiDien: tacGiaDangChon.anhDaiDien || "",
+        mauNen: tacGiaDangChon.mauNen,
         gioDang: layGioHienTai(),
         chuDe: duLieuGui.chuDe || "Chia sẻ",
         noiDung: duLieuGui.noiDung,
@@ -430,6 +433,15 @@ function App() {
     ? DANH_SACH_NGUOI_DUNG.find((u) => u.ma === maNguoiDangXem) || null
     : null;
 
+  // User đang được chọn để đăng bài (mặc định là hồ sơ cá nhân "chau")
+  const tacGiaDangChon =
+    maNguoiDangBai === "chau"
+      ? { ...hoSo, ma: "chau" }
+      : DANH_SACH_NGUOI_DUNG.find((u) => u.ma === maNguoiDangBai) || {
+          ...hoSo,
+          ma: "chau",
+        };
+
   // [KHỐI 5] GIAO DIỆN CHÍNH (5 tầng từ trên xuống dưới)
   return (
     <div className="ig-app-shell">
@@ -471,6 +483,11 @@ function App() {
         {trangDangMo === "trangChu" && (
           <BangTinTrangChu
             hoSo={hoSo}
+            tacGiaDangChon={tacGiaDangChon}
+            danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
+            maNguoiDangBai={maNguoiDangBai}
+            khiChonNguoiDang={setMaNguoiDangBai}
+            tatCaBaiViet={danhSachBaiViet}
             danhSachBaiViet={baiVietDaLoc}
             tongSoBai={danhSachBaiViet.length}
             soBaiApi={soBaiApi}
@@ -560,6 +577,7 @@ function App() {
       {moHopDangBai && (
         <HopDangSuaBai
           hoSo={hoSo}
+          tacGiaDangChon={tacGiaDangChon}
           baiDangSua={baiDangSua}
           viTriDinhKem={viTriDinhKem}
           khiBoViTriDinhKem={() => setViTriDinhKem(null)}
