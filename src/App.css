@@ -4003,6 +4003,8 @@ textarea:focus {
    ============================================================================ */
 .map-panel {
   background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   padding: 18px;
   border-radius: 12px;
   margin: 18px 0;

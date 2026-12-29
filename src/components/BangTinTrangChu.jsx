@@ -1,5 +1,6 @@
-import { useState } from "react";
-import MapView from "./MapView";
+import { lazy, Suspense, useState } from "react";
+// Chỉ tải MapView (mapbox-gl rất nặng) khi người dùng thực sự bấm "Hiện bản đồ"
+const MapView = lazy(() => import("./MapView"));
 // Thẻ hiển thị 1 bài viết (chỉ gồm chữ + ảnh, thích 1 lần, bình luận 1 cấp)
 function TheBaiViet({
   baiViet,
@@ -521,7 +522,11 @@ function BangTinTrangChu({
       {showMap && (
         <section className="panel-card map-panel">
           <h2>Bản đồ cộng đồng Letters Social Mini</h2>
-          <MapView onLocationChange={khiChonViTri} />
+          <Suspense
+            fallback={<p className="api-status-msg">Đang tải bản đồ...</p>}
+          >
+            <MapView onLocationChange={khiChonViTri} />
+          </Suspense>
           {selectedLocation ? (
             <div className="map-selected-info">
               <p>

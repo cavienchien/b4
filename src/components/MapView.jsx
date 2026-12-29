@@ -9,14 +9,15 @@
      khi ẩn bản đồ bằng map.remove() để tránh 2 bản đồ chồng lên nhau.
    - Lưu ý: Tọa độ trong Mapbox luôn theo thứ tự [lng, lat] (kinh độ, vĩ độ).
    ============================================================================ */
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 
-// Tọa độ trung tâm TP.HCM minh họa: [kinh độ (longitude), vĩ độ (latitude)]
-const HCM = [106.7009, 10.7769];
+// Tọa độ copy từ Google Maps: 10.762622, 106.660172
+// Sau khi đảo lại thành [kinh độ, vĩ độ]:
+const HCM = [106.660172, 10.762622];
 
 function MapView({ onLocationChange }) {
   // Ref trỏ tới thẻ <div> thật trong DOM để Mapbox vẽ bản đồ vào đây
@@ -40,13 +41,15 @@ function MapView({ onLocationChange }) {
     // Nếu thiếu token hoặc thẻ div chưa gắn vào DOM thì dừng lại
     if (!token || !containerRef.current) return;
 
-    // 1. Tạo bản đồ Mapbox
+    // 1. Tạo bản đồ Mapbox (tối ưu hiệu năng: tắt fade/antialias để giảm lag GPU)
     const map = new mapboxgl.Map({
       accessToken: token,
       container: containerRef.current,
       style: "mapbox://styles/mapbox/streets-v12",
       center: HCM,
       zoom: 11,
+      fadeDuration: 0,
+      antialias: false,
     });
     mapRef.current = map;
 
@@ -113,4 +116,4 @@ function MapView({ onLocationChange }) {
   );
 }
 
-export default MapView;
+export default memo(MapView);
