@@ -95,6 +95,11 @@ function App() {
   const [dangGuiBai, setDangGuiBai] = useState(false);
   const [loiGuiBai, setLoiGuiBai] = useState("");
 
+  // State bản đồ Mapbox & vị trí chọn trên bản đồ (Buổi 9)
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [viTriDinhKem, setViTriDinhKem] = useState(null);
+
   const [danhSachBaiViet, setDanhSachBaiViet] = useState(() =>
     docTuBoNho(KHOA_LUU_TRU.BAI_VIET, BAI_VIET_MAU)
   );
@@ -206,9 +211,11 @@ function App() {
         daThich: false,
         daLuu: false,
         hinhAnh: duLieuGui.hinhAnh || "",
+        location: duLieuGui.location || viTriDinhKem || null,
         binhLuan: [],
       };
       setDanhSachBaiViet((truoc) => [baiMoi, ...truoc]);
+      setViTriDinhKem(null);
       setHienBangTin(true);
       setChuDeChon("Tất cả");
       setChiXemDaThich(false);
@@ -470,6 +477,17 @@ function App() {
             soBaiCucBo={soBaiCucBo}
             moHopDangBai={moHopDangBai}
             hienBangTin={hienBangTin}
+            showMap={showMap}
+            selectedLocation={selectedLocation}
+            khiBatTatBanDo={() => setShowMap((v) => !v)}
+            khiChonViTri={setSelectedLocation}
+            khiDungViTriChoBaiDang={() => {
+              if (!selectedLocation) return;
+              setViTriDinhKem(selectedLocation);
+              setBaiDangSua(null);
+              setLoiGuiBai("");
+              setMoHopDangBai(true);
+            }}
             dangTaiApi={dangTaiApi}
             loiTaiApi={loiTaiApi}
             dangTaiLaiApi={dangTaiLaiApi}
@@ -543,6 +561,8 @@ function App() {
         <HopDangSuaBai
           hoSo={hoSo}
           baiDangSua={baiDangSua}
+          viTriDinhKem={viTriDinhKem}
+          khiBoViTriDinhKem={() => setViTriDinhKem(null)}
           dangGuiBai={dangGuiBai}
           loiGuiBai={loiGuiBai}
           khiDong={() => {

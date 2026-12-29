@@ -9,6 +9,8 @@ import { useState } from "react";
 function HopDangSuaBai({
   hoSo,
   baiDangSua,
+  viTriDinhKem = null,
+  khiBoViTriDinhKem,
   dangGuiBai = false,
   loiGuiBai = "",
   khiDong,
@@ -45,6 +47,7 @@ function HopDangSuaBai({
       noiDung: noiDung.trim(),
       chuDe,
       hinhAnh,
+      location: baiDangSua ? baiDangSua.location || null : viTriDinhKem || null,
     });
     if (thanhCong !== false) {
       setNoiDung("");
@@ -160,6 +163,23 @@ function HopDangSuaBai({
                 onClick={() => setHinhAnh("")}
               >
                 ✕ Gỡ ảnh
+              </button>
+            </div>
+          )}
+
+          {/* Vị trí đính kèm từ Mapbox (nếu người dùng bấm "Sử dụng vị trí này cho bài đăng") */}
+          {!baiDangSua && viTriDinhKem && (
+            <div className="composer-location-preview">
+              <span>
+                📍 Đã đính kèm vị trí: {viTriDinhKem.lat.toFixed(5)},{" "}
+                {viTriDinhKem.lng.toFixed(5)}
+              </span>
+              <button
+                type="button"
+                className="btn-mini"
+                onClick={khiBoViTriDinhKem}
+              >
+                Bỏ vị trí
               </button>
             </div>
           )}

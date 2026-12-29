@@ -1,0 +1,116 @@
+/* ============================================================================
+   TỆP: src/components/MapView.jsx — BẢN ĐỒ MAPBOX & TÌM KIẾM ĐỊA ĐIỂM (BUỔI 9)
+   Tóm tắt nhanh để dễ nhớ khi trả lời giảng viên:
+   - useRef giữ thẻ div chứa bản đồ (containerRef) và các đối tượng của Mapbox
+     (mapRef, markerRef) mà KHÔNG làm component re-render lại.
+   - useEffect 1: luôn cập nhật callback mới nhất vào callbackRef.
+   - useEffect 2: khởi tạo bản đồ Mapbox 1 lần, thêm nút zoom, ghim Marker,
+     thêm ô tìm kiếm địa điểm (Geocoder), bắt sự kiện click & dọn dẹp (cleanup)
+     khi ẩn bản đồ bằng map.remove() để tránh 2 bản đồ chồng lên nhau.
+   - Lưu ý: Tọa độ trong Mapbox luôn theo thứ tự [lng, lat] (kinh độ, vĩ độ).
+   ============================================================================ */
+import { useEffect, useRef } from "react";
+import * as mapboxgl from "mapbox-gl/esm";
+import "mapbox-gl/dist/mapbox-gl.css";
+import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
+import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
+
+// Tọa độ trung tâm TP.HCM minh họa: [kinh độ (longitude), vĩ độ (latitude)]
+const HCM = [106.7009, 10.7769];
+
+function MapView({ onLocationChange }) {
+  // Ref trỏ tới thẻ <div> thật trong DOM để Mapbox vẽ bản đồ vào đây
+  const containerRef = useRef(null);
+  // Ref giữ instance của bản đồ và ghim (Marker)
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
+  // Ref giữ hàm callback mới nhất từ App để tránh closure cũ khi click
+  const callbackRef = useRef(onLocationChange);
+
+  // Đọc Public Token từ file .env.local (biến bắt đầu bằng VITE_ mới dùng được ở front-end)
+  const token = import.meta.env.VITE_MAPBOX_TOKEN;
+
+  // Luôn đồng bộ hàm onLocationChange mới nhất vào callbackRef
+  useEffect(() => {
+    callbackRef.current = onLocationChange;
+  }, [onLocationChange]);
+
+  // Khởi tạo bản đồ Mapbox và dọn dẹp khi component bị ẩn (unmount)
+  useEffect(() => {
+    // Nếu thiếu token hoặc thẻ div chưa gắn vào DOM thì dừng lại
+    if (!token || !containerRef.current) return;
+
+    // 1. Tạo bản đồ Mapbox
+    const map = new mapboxgl.Map({
+      accessToken: token,
+      container: containerRef.current,
+      style: "mapbox://styles/mapbox/streets-v12",
+      center: HCM,
+      zoom: 11,
+    });
+    mapRef.current = map;
+
+    // 2. Thêm nút điều khiển phóng to / thu nhỏ / xoay bản đồ
+    map.addControl(new mapboxgl.NavigationControl());
+
+    // 3. Tạo ghim (Marker) màu đỏ mặc định tại trung tâm TP.HCM
+    const marker = new mapboxgl.Marker({ color: "#e63946" })
+      .setLngLat(HCM)
+      .addTo(map);
+    markerRef.current = marker;
+
+    // 4. Thêm ô tìm kiếm địa điểm (Bài 4 — đặt SAU khi đã tạo marker)
+    const geocoder = new MapboxGeocoder({
+      accessToken: token,
+      mapboxgl,
+      marker: false, // Tắt marker mặc định của geocoder để dùng chung marker màu đỏ ở trên
+      placeholder: "Tìm địa điểm...",
+    });
+    map.addControl(geocoder, "top-left");
+
+    // Khi người dùng chọn 1 địa điểm từ kết quả tìm kiếm
+    function handleGeocodeResult(event) {
+      const [lng, lat] = event.result.center;
+      marker.setLngLat([lng, lat]);
+      callbackRef.current?.({ lng, lat });
+    }
+    geocoder.on("result", handleGeocodeResult);
+
+    // 5. Khi người dùng nhấn (click) lên bản đồ -> dời ghim và báo tọa độ về App
+    function selectPoint(event) {
+      const { lng, lat } = event.lngLat;
+      marker.setLngLat([lng, lat]);
+      callbackRef.current?.({ lng, lat });
+    }
+    map.on("click", selectPoint);
+
+    // 6. Cleanup: chạy khi ẩn bản đồ (unmount) để gỡ sự kiện và giải phóng bộ nhớ
+    return () => {
+      geocoder.off("result", handleGeocodeResult);
+      map.off("click", selectPoint);
+      marker.remove();
+      map.remove();
+      mapRef.current = null;
+      markerRef.current = null;
+    };
+  }, [token]);
+
+  // Nếu chưa cấu hình token thì hiện thông báo rõ ràng, phần còn lại của app vẫn chạy bình thường
+  if (!token) {
+    return (
+      <p className="composer-error" role="alert">
+        Chưa cấu hình VITE_MAPBOX_TOKEN.
+      </p>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="map-container"
+      aria-label="Bản đồ chọn vị trí"
+    />
+  );
+}
+
+export default MapView;

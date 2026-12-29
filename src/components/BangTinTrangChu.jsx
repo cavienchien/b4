@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MapView from "./MapView";
 // Thẻ hiển thị 1 bài viết (chỉ gồm chữ + ảnh, thích 1 lần, bình luận 1 cấp)
 function TheBaiViet({
   baiViet,
@@ -96,6 +97,14 @@ function TheBaiViet({
           />
           {hieuUngTim && <span className="double-click-heart">❤️</span>}
         </div>
+      )}
+
+      {/* Hiển thị vị trí đính kèm từ Mapbox nếu bài viết có location (Bài tập mở rộng Buổi 9) */}
+      {baiViet.location && (
+        <p className="post-location-badge">
+          📍 Có vị trí đính kèm ({baiViet.location.lat.toFixed(5)},{" "}
+          {baiViet.location.lng.toFixed(5)})
+        </p>
       )}
 
       {/* Thống kê lượt thích & số bình luận */}
@@ -270,6 +279,11 @@ function BangTinTrangChu({
   soBaiCucBo = 0,
   moHopDangBai,
   hienBangTin = true,
+  showMap = false,
+  selectedLocation = null,
+  khiBatTatBanDo,
+  khiChonViTri,
+  khiDungViTriChoBaiDang,
   dangTaiApi = false,
   loiTaiApi = "",
   dangTaiLaiApi = false,
@@ -387,7 +401,7 @@ function BangTinTrangChu({
           )}
         </div>
 
-        {/* Hàng nút điều khiển Buổi 8: Ẩn/Hiện bảng tin & Tải lại từ API */}
+        {/* Hàng nút điều khiển Buổi 8 & 9: Ẩn/Hiện bảng tin, Tải lại từ API, Hiện/Ẩn bản đồ */}
         <div className="api-toolbar-row">
           <button
             type="button"
@@ -404,8 +418,40 @@ function BangTinTrangChu({
           >
             {dangTaiLaiApi ? "Đang tải lại..." : "🔄 Tải lại từ API"}
           </button>
+          <button
+            type="button"
+            className="btn-mini"
+            onClick={khiBatTatBanDo}
+          >
+            {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+          </button>
         </div>
       </div>
+
+      {/* Vùng hiển thị bản đồ Mapbox (Buổi 9: chỉ mount khi showMap = true) */}
+      {showMap && (
+        <section className="panel-card map-panel">
+          <h2>Bản đồ cộng đồng Letters Social Mini</h2>
+          <MapView onLocationChange={khiChonViTri} />
+          {selectedLocation ? (
+            <div className="map-selected-info">
+              <p>
+                Đã chọn: {selectedLocation.lat.toFixed(5)},{" "}
+                {selectedLocation.lng.toFixed(5)}
+              </p>
+              <button
+                type="button"
+                className="btn-mini"
+                onClick={khiDungViTriChoBaiDang}
+              >
+                📍 Sử dụng vị trí này cho bài đăng
+              </button>
+            </div>
+          ) : (
+            <p>Nhấn vào bản đồ để chọn vị trí.</p>
+          )}
+        </section>
+      )}
 
       {/* Trạng thái Loading / Error khi gọi GET REST API (Buổi 8) */}
       {dangTaiApi && (
