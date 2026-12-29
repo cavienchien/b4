@@ -4302,3 +4302,18 @@ textarea:focus {
     order: -1;
   }
 }
+
+/* Bản đồ mini chọn vị trí ngay trong hộp đăng/sửa bài */
+.composer-map-picker {
+  margin-bottom: 10px;
+}
+
+.composer-map-picker .map-container {
+  height: 220px;
+}
+
+.composer-map-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}

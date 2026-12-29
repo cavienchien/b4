@@ -186,6 +186,7 @@ function App() {
                 noiDung: duLieuGui.noiDung,
                 chuDe: duLieuGui.chuDe || bai.chuDe,
                 hinhAnh: duLieuGui.hinhAnh,
+                location: duLieuGui.location || null,
                 daSua: true,
               }
             : bai

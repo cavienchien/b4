@@ -4,7 +4,9 @@
    - Viết chữ và/hoặc chọn 1 hình ảnh từ máy tính
    - Dùng chung cho cả Đăng bài mới và Chỉnh sửa bài đã đăng
    ============================================================================ */
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+
+const MapView = lazy(() => import("./MapView"));
 
 function HopDangSuaBai({
   hoSo,
@@ -20,6 +22,10 @@ function HopDangSuaBai({
   const [noiDung, setNoiDung] = useState(baiDangSua?.noiDung || "");
   const [chuDe, setChuDe] = useState(baiDangSua?.chuDe || "Chia sẻ");
   const [hinhAnh, setHinhAnh] = useState(baiDangSua?.hinhAnh || "");
+  const [viTriChon, setViTriChon] = useState(
+    baiDangSua ? baiDangSua.location || null : viTriDinhKem || null
+  );
+  const [moBanDoChonViTri, setMoBanDoChonViTri] = useState(false);
   const [loi, setLoi] = useState("");
 
   // Đọc hình ảnh người dùng chọn từ máy tính thành chuỗi Base64 để hiển thị & lưu
@@ -48,11 +54,13 @@ function HopDangSuaBai({
       noiDung: noiDung.trim(),
       chuDe,
       hinhAnh,
-      location: baiDangSua ? baiDangSua.location || null : viTriDinhKem || null,
+      location: viTriChon || null,
     });
     if (thanhCong !== false) {
       setNoiDung("");
       setHinhAnh("");
+      setViTriChon(null);
+      setMoBanDoChonViTri(false);
       khiDong();
     }
   }
@@ -173,24 +181,43 @@ function HopDangSuaBai({
             </div>
           )}
 
-          {/* Vị trí đính kèm từ Mapbox (nếu người dùng bấm "Sử dụng vị trí này cho bài đăng") */}
-          {!baiDangSua && viTriDinhKem && (
+          {/* Vị trí đính kèm từ Mapbox (chọn từ bản đồ trang chủ hoặc ngay trong hộp đăng bài) */}
+          {viTriChon && (
             <div className="composer-location-preview">
               <span>
-                📍 Đã đính kèm vị trí: {viTriDinhKem.lat.toFixed(5)},{" "}
-                {viTriDinhKem.lng.toFixed(5)}
+                📍 Đã đính kèm vị trí: {viTriChon.lat.toFixed(5)},{" "}
+                {viTriChon.lng.toFixed(5)}
               </span>
               <button
                 type="button"
                 className="btn-mini"
-                onClick={khiBoViTriDinhKem}
+                onClick={() => {
+                  setViTriChon(null);
+                  khiBoViTriDinhKem?.();
+                }}
               >
                 Bỏ vị trí
               </button>
             </div>
           )}
 
-          {/* Nút chọn tệp hình ảnh từ máy tính */}
+          {/* Bản đồ mini ngay trong hộp đăng bài để chọn vị trí trực tiếp */}
+          {moBanDoChonViTri && (
+            <div className="composer-map-picker">
+              <Suspense
+                fallback={
+                  <p className="api-status-msg">Đang tải bản đồ chọn vị trí...</p>
+                }
+              >
+                <MapView onLocationChange={setViTriChon} />
+              </Suspense>
+              <p className="composer-map-hint">
+                Nhấn lên bản đồ hoặc tìm địa điểm để gắn vị trí vào bài viết.
+              </p>
+            </div>
+          )}
+
+          {/* Thanh công cụ: Chọn hình ảnh & Chọn vị trí */}
           <div className="composer-tools-bar">
             <label className="btn-ghost file-label">
               🖼️ Chọn hình ảnh
@@ -201,6 +228,13 @@ function HopDangSuaBai({
                 onChange={xuLyChonAnh}
               />
             </label>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setMoBanDoChonViTri((v) => !v)}
+            >
+              {moBanDoChonViTri ? "🗺️ Ẩn bản đồ" : "📍 Chọn vị trí"}
+            </button>
           </div>
         </div>
       </form>
