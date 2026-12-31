@@ -336,32 +336,12 @@ function App() {
     );
   }
 
-  // Mở trang cá nhân của mình ("chau") hoặc của 1 tài khoản bất kỳ (kể cả tài khoản từ API)
-  function xuLyMoTrangCaNhan(maTacGia, baiVietGoc = null) {
-    if (!maTacGia || maTacGia === "chau") {
-      setMaNguoiDangXem(null);
-      setTaiKhoanKhacTam(null);
-    } else {
-      const tonTaiTrongMau = DANH_SACH_NGUOI_DUNG.some(
-        (u) => u.ma === maTacGia
-      );
-      if (tonTaiTrongMau) {
-        setMaNguoiDangXem(maTacGia);
-        setTaiKhoanKhacTam(null);
-      } else {
-        setMaNguoiDangXem(maTacGia);
-        setTaiKhoanKhacTam({
-          ma: maTacGia,
-          ten: baiVietGoc?.tacGia || "Thành viên MINI SPACE",
-          taiKhoan: `@${String(maTacGia).replace(/[^a-z0-9_-]/gi, "").toLowerCase()}`,
-          chuDaiDien: baiVietGoc?.chuDaiDien || "TV",
-          mauNen:
-            baiVietGoc?.mauNen || "linear-gradient(135deg, #0ea5e9, #6366f1)",
-          trangThai: "Thành viên cộng đồng MINI SPACE",
-        });
-      }
-    }
-    navigate("/profile");
+  // Mở trang cá nhân theo URL riêng của từng tài khoản (/profile/chau, /profile/minh-anh, ...)
+  function xuLyMoTrangCaNhan(maTacGia) {
+    const maHopLe = maTacGia || "chau";
+    setMaNguoiDangXem(maHopLe === "chau" ? null : maHopLe);
+    setTaiKhoanKhacTam(null);
+    navigate(`/profile/${maHopLe}`);
   }
 
   // Chạy lối tắt chức năng khi chọn trong thanh tìm kiếm
@@ -472,14 +452,9 @@ function App() {
     ? `Đang lọc theo từ khóa: "${boLocTimKiem}"`
     : "";
 
-  const nguoiDangXem = maNguoiDangXem
-    ? DANH_SACH_NGUOI_DUNG.find((u) => u.ma === maNguoiDangXem) ||
-      taiKhoanKhacTam
-    : null;
-
   const dangOTrangChu = routerLocation.pathname === "/";
   const trangThanhDay =
-    routerLocation.pathname === "/profile" ||
+    routerLocation.pathname.startsWith("/profile") ||
     routerLocation.pathname === "/settings"
       ? "caNhan"
       : dangOTrangChu
@@ -643,15 +618,9 @@ function App() {
             element={
               <ProfilePage
                 hoSo={hoSo}
+                danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
+                danhSachBaiViet={danhSachBaiViet}
                 baiVietDaLuu={danhSachBaiViet.filter((bai) => bai.daLuu)}
-                nguoiDangXem={nguoiDangXem}
-                baiVietCuaNguoiXem={
-                  nguoiDangXem
-                    ? danhSachBaiViet.filter(
-                        (bai) => bai.maTacGia === nguoiDangXem.ma
-                      )
-                    : []
-                }
                 mucConHoSo={mucConHoSo}
                 khiDoiMucCon={setMucConHoSo}
                 khiQuayLaiTrangTruoc={() => {
@@ -666,6 +635,38 @@ function App() {
                 khiQuayLaiHoSoCuaToi={() => {
                   setMaNguoiDangXem(null);
                   setTaiKhoanKhacTam(null);
+                  navigate("/profile");
+                }}
+                khiMoCaiDat={() => navigate("/settings")}
+                khiCapNhatHoSo={xuLyCapNhatHoSo}
+                khiBoLuuBai={xuLyLuuBoLuuBai}
+              />
+            }
+          />
+
+          <Route
+            path="/profile/:userId"
+            element={
+              <ProfilePage
+                hoSo={hoSo}
+                danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
+                danhSachBaiViet={danhSachBaiViet}
+                baiVietDaLuu={danhSachBaiViet.filter((bai) => bai.daLuu)}
+                mucConHoSo={mucConHoSo}
+                khiDoiMucCon={setMucConHoSo}
+                khiQuayLaiTrangTruoc={() => {
+                  setMaNguoiDangXem(null);
+                  setTaiKhoanKhacTam(null);
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate("/");
+                  }
+                }}
+                khiQuayLaiHoSoCuaToi={() => {
+                  setMaNguoiDangXem(null);
+                  setTaiKhoanKhacTam(null);
+                  navigate("/profile");
                 }}
                 khiMoCaiDat={() => navigate("/settings")}
                 khiCapNhatHoSo={xuLyCapNhatHoSo}
