@@ -6,7 +6,7 @@
 import { Link } from "react-router-dom";
 
 // Thay đường dẫn bên dưới khi bạn có link chính thức
-const DEMO_EXTERNAL_LINK = "https://mail.google.com";
+const DEMO_EXTERNAL_LINK = "https://www.google.com";
 
 const KIEN_THUC_DA_HOC = [
   "Component & Props",
@@ -43,13 +43,13 @@ function AboutPage() {
         </p>
       </div>
 
-      {/* Khối liên kết demo (hiện trỏ tới Gmail — bạn có thể thay URL ở DEMO_EXTERNAL_LINK) */}
+      {/* Khối liên kết demo (hiện trỏ tới Google — bạn có thể thay URL ở DEMO_EXTERNAL_LINK) */}
       <div className="about-demo-card">
         <div className="about-demo-text">
-          <strong>📬 Liên kết liên hệ / Demo</strong>
+          <strong>🌐 Liên kết trang web / Demo</strong>
           <p>
-            Mở liên kết demo trực tiếp trong tab mới (hiện đang trỏ sẵn tới Gmail,
-            có thể thay thế đường dẫn bất cứ lúc nào).
+            Mở liên kết demo trực tiếp trong tab mới (hiện đang trỏ sẵn tới
+            Google, có thể thay thế đường dẫn bất cứ lúc nào).
           </p>
         </div>
         <a
@@ -58,7 +58,7 @@ function AboutPage() {
           rel="noopener noreferrer"
           className="btn-primary about-demo-btn"
         >
-          ✉️ Mở Gmail (Demo) ↗
+          🌐 Mở Google (Demo) ↗
         </a>
       </div>
 
