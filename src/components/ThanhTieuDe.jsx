@@ -4,6 +4,7 @@
    - Bên phải: Thanh tìm kiếm thông minh tìm chức năng cơ bản, người dùng & bài viết trong b4
    ============================================================================ */
 import { useEffect, useRef, useState } from "react";
+import Navigation from "./Navigation";
 
 const CHUC_NANG_CO_BAN = [
   {
@@ -77,6 +78,7 @@ function ThanhTieuDe({
   khiMoTrangCaNhan,
   khiCuonToiBaiViet,
   khiVeTrangChu,
+  khiVeHoSoCuaToi,
 }) {
   const [moGoiY, setMoGoiY] = useState(false);
   const hopTimKiemRef = useRef(null);
@@ -177,6 +179,9 @@ function ThanhTieuDe({
             </small>
           </span>
         </button>
+
+        {/* Ở giữa: Thanh điều hướng React Router (Trang chủ, Đăng bài, Bản đồ, Hồ sơ, Giới thiệu) */}
+        <Navigation onResetProfile={khiVeHoSoCuaToi} />
 
         {/* Bên phải: Ô tìm kiếm chức năng, người dùng & bài viết */}
         <div className="ig-top-search-wrap" ref={hopTimKiemRef}>

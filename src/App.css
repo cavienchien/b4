@@ -4471,3 +4471,444 @@ textarea:focus {
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* ============================================================================
+   CSS BỔ SUNG CHO BUỔI 10 — REACT ROUTER, HEADER NAV, CLICK TÀI KHOẢN & /about
+   ============================================================================ */
+.ig-top-bar-inner {
+  max-width: 1280px;
+  flex-wrap: wrap;
+}
+
+.router-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+}
+
+.router-nav-link {
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.router-nav-link:hover {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--primary);
+}
+
+.router-nav-link.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+}
+
+/* Nút bấm vào tác giả bài viết / avatar để mở trang cá nhân */
+.ig-author-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 8px 4px 4px;
+  margin: -4px 0 -4px -4px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.ig-author-btn:hover {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.ig-author-btn:hover strong {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.ig-author-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.avatar-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+/* Các trang React Router (/create, /map, /about, 404) */
+.ig-main-container.tab-router {
+  max-width: 820px;
+}
+
+.router-page-card {
+  padding: 22px;
+}
+
+.router-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.router-page-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-main);
+}
+
+.router-page-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.router-back-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.create-page-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.map-hint-text {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Trang /about */
+.about-intro-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+.about-intro-box p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.about-demo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(6, 182, 212, 0.1));
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  margin-bottom: 18px;
+}
+
+.about-demo-text strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.about-demo-text p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.about-demo-btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.about-section h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.about-tags-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.about-tag-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.about-meta-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Trang 404 */
+.not-found-card {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.not-found-card h2 {
+  margin: 0 0 8px;
+  font-size: 38px;
+  color: var(--primary);
+}
+
+.not-found-card p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.not-found-card a {
+  text-decoration: none;
+  display: inline-flex;
+}
+
+@media (max-width: 960px) {
+  .router-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ============================================================================
+   TINH CHỈNH THANH ĐÁY NHỎ GỌN (FLOATING DOCK), BẢN ĐỒ MINI Ở FOOTER & XEM PROFILE NHƯ FB
+   ============================================================================ */
+.ig-bottom-nav {
+  left: 50%;
+  right: auto;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: fit-content;
+  border-top: none;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+.ig-bottom-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+.ig-bottom-nav .ig-nav-item {
+  flex-direction: row;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ig-bottom-nav .ig-nav-item.active {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--primary);
+}
+
+.ig-bottom-nav .ig-nav-icon-wrap svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ig-bottom-nav .ig-nav-text {
+  font-size: 12.5px;
+}
+
+.ig-main-container {
+  padding-bottom: 72px;
+}
+
+/* Footer gọn 2 phần: Góp ý + Bản đồ mini thu gọn */
+.feedback-footer.footer-with-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 14px;
+  align-items: start;
+}
+
+.footer-feedback-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-mini-map-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-card-soft);
+  border: 1px solid var(--border-color);
+}
+
+.footer-mini-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.footer-mini-map-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-map-link {
+  font-size: 12px;
+  text-decoration: none;
+  padding: 0;
+}
+
+.footer-mini-map-frame .map-container {
+  height: 155px;
+  border-radius: 8px;
+}
+
+.footer-mini-map-frame .mapboxgl-ctrl-geocoder {
+  width: 175px;
+  min-width: 150px;
+}
+
+.footer-mini-map-frame .mapboxgl-ctrl-geocoder--input {
+  height: 32px;
+  padding: 4px 28px 4px 32px;
+  font-size: 12px;
+}
+
+.footer-mini-map-frame .mapboxgl-ctrl-geocoder--icon-search {
+  left: 10px;
+  width: 14px;
+  height: 14px;
+}
+
+.footer-mini-map-placeholder {
+  width: 100%;
+  height: 86px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.footer-mini-map-placeholder:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.footer-mini-map-coords {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Luồng xem & thoát trang cá nhân mượt như Facebook */
+.profile-view-animate {
+  animation: profileFadeIn 0.2s ease-out;
+}
+
+@keyframes profileFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-fb-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profile-fb-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-close-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.32);
+}
+
+.hero-close-btn:hover {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+@media (max-width: 720px) {
+  .feedback-footer.footer-with-map {
+    grid-template-columns: 1fr;
+  }
+}

@@ -8,13 +8,17 @@
    - [KHỐI 5] Khối return: Ảnh nền Sáng/Tối + Thanh tiêu đề + 3 trang + Thanh đáy + Hộp đăng bài
    ============================================================================ */
 import { useEffect, useState } from "react";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import ThanhTieuDe from "./components/ThanhTieuDe";
 import ThanhDieuHuongDay from "./components/ThanhDieuHuongDay";
-import BangTinTrangChu from "./components/BangTinTrangChu";
-import TrangCaNhan from "./components/TrangCaNhan";
 import TrangCaiDat from "./components/TrangCaiDat";
 import HopDangSuaBai from "./components/HopDangSuaBai";
+import HomePage from "./pages/HomePage";
+import CreatePostPage from "./pages/CreatePostPage";
+import MapPage from "./pages/MapPage";
+import ProfilePage from "./pages/ProfilePage";
+import AboutPage from "./pages/AboutPage";
 import {
   BAI_VIET_MAU,
   DANH_SACH_NGUOI_DUNG,
@@ -70,9 +74,12 @@ function boDauTiengViet(chuoi = "") {
 }
 
 function App() {
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
+
   // [KHỐI 2] CÁC STATE CHÍNH
-  const [trangDangMo, setTrangDangMo] = useState("trangChu"); // "trangChu" | "caNhan" | "caiDat"
   const [maNguoiDangXem, setMaNguoiDangXem] = useState(null);
+  const [taiKhoanKhacTam, setTaiKhoanKhacTam] = useState(null);
   const [mucConHoSo, setMucConHoSo] = useState("tuong"); // "tuong" | "daLuu"
 
   const [giaoDien, setGiaoDien] = useState(() =>
@@ -223,6 +230,9 @@ function App() {
       setHienBangTin(true);
       setChuDeChon("Tất cả");
       setChiXemDaThich(false);
+      if (routerLocation.pathname !== "/") {
+        navigate("/");
+      }
       return true;
     } catch (err) {
       setLoiGuiBai(err.message || "Gửi bài viết thất bại");
@@ -326,10 +336,32 @@ function App() {
     );
   }
 
-  // Mở trang cá nhân của mình ("chau") hoặc của 1 người dùng khác
-  function xuLyMoTrangCaNhan(maTacGia) {
-    setMaNguoiDangXem(!maTacGia || maTacGia === "chau" ? null : maTacGia);
-    setTrangDangMo("caNhan");
+  // Mở trang cá nhân của mình ("chau") hoặc của 1 tài khoản bất kỳ (kể cả tài khoản từ API)
+  function xuLyMoTrangCaNhan(maTacGia, baiVietGoc = null) {
+    if (!maTacGia || maTacGia === "chau") {
+      setMaNguoiDangXem(null);
+      setTaiKhoanKhacTam(null);
+    } else {
+      const tonTaiTrongMau = DANH_SACH_NGUOI_DUNG.some(
+        (u) => u.ma === maTacGia
+      );
+      if (tonTaiTrongMau) {
+        setMaNguoiDangXem(maTacGia);
+        setTaiKhoanKhacTam(null);
+      } else {
+        setMaNguoiDangXem(maTacGia);
+        setTaiKhoanKhacTam({
+          ma: maTacGia,
+          ten: baiVietGoc?.tacGia || "Thành viên MINI SPACE",
+          taiKhoan: `@${String(maTacGia).replace(/[^a-z0-9_-]/gi, "").toLowerCase()}`,
+          chuDaiDien: baiVietGoc?.chuDaiDien || "TV",
+          mauNen:
+            baiVietGoc?.mauNen || "linear-gradient(135deg, #0ea5e9, #6366f1)",
+          trangThai: "Thành viên cộng đồng MINI SPACE",
+        });
+      }
+    }
+    navigate("/profile");
   }
 
   // Chạy lối tắt chức năng khi chọn trong thanh tìm kiếm
@@ -337,21 +369,24 @@ function App() {
     setTuKhoaTim("");
     if (maChucNang === "ve-trang-chu") {
       setBoLocTimKiem("");
-      setTrangDangMo("trangChu");
+      navigate("/");
     } else if (maChucNang === "mo-dang-bai") {
       setBaiDangSua(null);
-      setMoHopDangBai(true);
+      navigate("/create");
     } else if (maChucNang === "mo-ca-nhan" || maChucNang === "mo-tuong") {
       setMaNguoiDangXem(null);
+      setTaiKhoanKhacTam(null);
       setMucConHoSo("tuong");
-      setTrangDangMo("caNhan");
+      navigate("/profile");
     } else if (maChucNang === "mo-da-luu") {
       setMaNguoiDangXem(null);
+      setTaiKhoanKhacTam(null);
       setMucConHoSo("daLuu");
-      setTrangDangMo("caNhan");
+      navigate("/profile");
     } else if (maChucNang === "mo-cai-dat") {
       setMaNguoiDangXem(null);
-      setTrangDangMo("caiDat");
+      setTaiKhoanKhacTam(null);
+      navigate("/settings");
     } else if (maChucNang === "doi-giao-dien") {
       setGiaoDien((truoc) => (truoc === "sang" ? "toi" : "sang"));
     }
@@ -361,7 +396,7 @@ function App() {
   function xuLyCuonToiBaiViet(maBai) {
     setBoLocTimKiem("");
     setTuKhoaTim("");
-    setTrangDangMo("trangChu");
+    navigate("/");
     setTimeout(() => {
       const phanTu = document.getElementById(`bai-viet-${maBai}`);
       if (phanTu) phanTu.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -371,13 +406,18 @@ function App() {
   // Lọc bảng tin Trang chủ theo từ khóa tìm kiếm
   function xuLyGuiTimKiem(tuKhoa) {
     setBoLocTimKiem(tuKhoa.trim());
-    setTrangDangMo("trangChu");
+    navigate("/");
   }
 
   // Đổi trang ở thanh điều hướng đáy (Trang chủ <-> Cá nhân)
   function xuLyChuyenTrang(trangMoi) {
-    if (trangMoi === "caNhan") setMaNguoiDangXem(null);
-    setTrangDangMo(trangMoi);
+    if (trangMoi === "caNhan") {
+      setMaNguoiDangXem(null);
+      setTaiKhoanKhacTam(null);
+      navigate("/profile");
+    } else {
+      navigate("/");
+    }
   }
 
   // Xóa dữ liệu lưu cục bộ và khôi phục toàn bộ dữ liệu mẫu ban đầu
@@ -394,7 +434,8 @@ function App() {
     setChuDeChon("Tất cả");
     setChiXemDaThich(false);
     setMaNguoiDangXem(null);
-    setTrangDangMo("trangChu");
+    setTaiKhoanKhacTam(null);
+    navigate("/");
   }
 
   // Đặt lại toàn bộ bộ lọc (chủ đề, bài đã thích và từ khóa tìm kiếm)
@@ -432,8 +473,18 @@ function App() {
     : "";
 
   const nguoiDangXem = maNguoiDangXem
-    ? DANH_SACH_NGUOI_DUNG.find((u) => u.ma === maNguoiDangXem) || null
+    ? DANH_SACH_NGUOI_DUNG.find((u) => u.ma === maNguoiDangXem) ||
+      taiKhoanKhacTam
     : null;
+
+  const dangOTrangChu = routerLocation.pathname === "/";
+  const trangThanhDay =
+    routerLocation.pathname === "/profile" ||
+    routerLocation.pathname === "/settings"
+      ? "caNhan"
+      : dangOTrangChu
+        ? "trangChu"
+        : "";
 
   // User đang được chọn để đăng bài (mặc định là hồ sơ cá nhân "chau")
   const tacGiaDangChon =
@@ -461,7 +512,7 @@ function App() {
         <div className="ambient-scene-veil" />
       </div>
 
-      {/* Tầng 2: Thanh tiêu đề cố định phía trên (Logo MINI SPACE + Thanh tìm kiếm nhanh) */}
+      {/* Tầng 2: Thanh tiêu đề cố định phía trên (Logo + Menu React Router + Tìm kiếm nhanh) */}
       <ThanhTieuDe
         hoSo={hoSo}
         danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
@@ -475,113 +526,187 @@ function App() {
         khiVeTrangChu={() => {
           setTuKhoaTim("");
           setBoLocTimKiem("");
-          setTrangDangMo("trangChu");
+          navigate("/");
+        }}
+        khiVeHoSoCuaToi={() => {
+          setMaNguoiDangXem(null);
+          setTaiKhoanKhacTam(null);
         }}
       />
 
-      {/* Tầng 3: Khu vực nội dung chính — chỉ vẽ 1 trong 3 trang tùy theo trangDangMo */}
-      <main className={`ig-main-container tab-${trangDangMo}`}>
-        {/* Trang 3A: Trang chủ bảng tin (khi trangDangMo === "trangChu") */}
-        {trangDangMo === "trangChu" && (
-          <BangTinTrangChu
-            hoSo={hoSo}
-            tacGiaDangChon={tacGiaDangChon}
-            danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
-            maNguoiDangBai={maNguoiDangBai}
-            khiChonNguoiDang={setMaNguoiDangBai}
-            tatCaBaiViet={danhSachBaiViet}
-            danhSachBaiViet={baiVietDaLoc}
-            tongSoBai={danhSachBaiViet.length}
-            soBaiApi={soBaiApi}
-            soBaiCucBo={soBaiCucBo}
-            moHopDangBai={moHopDangBai}
-            hienBangTin={hienBangTin}
-            showMap={showMap}
-            selectedLocation={selectedLocation}
-            khiBatTatBanDo={() => setShowMap((v) => !v)}
-            khiChonViTri={setSelectedLocation}
-            khiDungViTriChoBaiDang={() => {
-              if (!selectedLocation) return;
-              setViTriDinhKem(selectedLocation);
-              setBaiDangSua(null);
-              setLoiGuiBai("");
-              setMoHopDangBai(true);
-            }}
-            khiXemViTriTrenBanDo={(location) => {
-              if (!location) return;
-              setSelectedLocation(location);
-              setShowMap(true);
-              setTimeout(() => {
-                document
-                  .getElementById("map-panel-section")
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
-              }, 120);
-            }}
-            dangTaiApi={dangTaiApi}
-            loiTaiApi={loiTaiApi}
-            dangTaiLaiApi={dangTaiLaiApi}
-            chuDeChon={chuDeChon}
-            chiXemDaThich={chiXemDaThich}
-            dangCoBoLoc={dangCoBoLoc}
-            nhanBoLoc={nhanBoLoc}
-            khiDoiChuDe={setChuDeChon}
-            khiDoiChiXemDaThich={setChiXemDaThich}
-            khiBatTatBangTin={() => setHienBangTin((v) => !v)}
-            khiTaiLaiApi={xuLyTaiLaiApi}
-            khiXoaBoLoc={xuLyXoaTatCaBoLoc}
-            khiMoDangBai={() => {
-              setBaiDangSua(null);
-              setLoiGuiBai("");
-              setMoHopDangBai((v) => !v);
-            }}
-            khiThichBai={xuLyThichBai}
-            khiNhanDupThich={xuLyNhanDupThich}
-            khiLuuBai={xuLyLuuBoLuuBai}
-            khiThemBinhLuan={xuLyThemBinhLuan}
-            khiSuaBai={(bai) => {
-              setBaiDangSua(bai);
-              setMoHopDangBai(true);
-            }}
-            khiXoaBai={xuLyXoaBaiViet}
-            khiKhoiPhucBai={() => setDanhSachBaiViet(BAI_VIET_MAU)}
-          />
-        )}
-
-        {/* Trang 3B: Trang cá nhân & Tường kỷ niệm (khi trangDangMo === "caNhan") */}
-        {trangDangMo === "caNhan" && (
-          <TrangCaNhan
-            hoSo={hoSo}
-            baiVietDaLuu={danhSachBaiViet.filter((bai) => bai.daLuu)}
-            nguoiDangXem={nguoiDangXem}
-            baiVietCuaNguoiXem={
-              nguoiDangXem
-                ? danhSachBaiViet.filter((bai) => bai.maTacGia === nguoiDangXem.ma)
-                : []
+      {/* Tầng 3: Khu vực nội dung chính — định tuyến SPA bằng React Router (Buổi 10) */}
+      <main
+        className={`ig-main-container ${dangOTrangChu ? "tab-trangChu" : "tab-router"}`}
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                hoSo={hoSo}
+                tacGiaDangChon={tacGiaDangChon}
+                danhSachNguoiDung={DANH_SACH_NGUOI_DUNG}
+                maNguoiDangBai={maNguoiDangBai}
+                khiChonNguoiDang={setMaNguoiDangBai}
+                tatCaBaiViet={danhSachBaiViet}
+                danhSachBaiViet={baiVietDaLoc}
+                tongSoBai={danhSachBaiViet.length}
+                soBaiApi={soBaiApi}
+                soBaiCucBo={soBaiCucBo}
+                moHopDangBai={moHopDangBai}
+                hienBangTin={hienBangTin}
+                showMap={showMap}
+                selectedLocation={selectedLocation}
+                khiBatTatBanDo={() => setShowMap((v) => !v)}
+                khiChonViTri={setSelectedLocation}
+                khiDungViTriChoBaiDang={() => {
+                  if (!selectedLocation) return;
+                  setViTriDinhKem(selectedLocation);
+                  setBaiDangSua(null);
+                  setLoiGuiBai("");
+                  setMoHopDangBai(true);
+                }}
+                khiXemViTriTrenBanDo={(location) => {
+                  if (!location) return;
+                  setSelectedLocation(location);
+                  setShowMap(true);
+                  setTimeout(() => {
+                    document
+                      .getElementById("map-panel-section")
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }, 120);
+                }}
+                dangTaiApi={dangTaiApi}
+                loiTaiApi={loiTaiApi}
+                dangTaiLaiApi={dangTaiLaiApi}
+                chuDeChon={chuDeChon}
+                chiXemDaThich={chiXemDaThich}
+                dangCoBoLoc={dangCoBoLoc}
+                nhanBoLoc={nhanBoLoc}
+                khiDoiChuDe={setChuDeChon}
+                khiDoiChiXemDaThich={setChiXemDaThich}
+                khiBatTatBangTin={() => setHienBangTin((v) => !v)}
+                khiTaiLaiApi={xuLyTaiLaiApi}
+                khiXoaBoLoc={xuLyXoaTatCaBoLoc}
+                khiMoDangBai={() => {
+                  setBaiDangSua(null);
+                  setLoiGuiBai("");
+                  setMoHopDangBai((v) => !v);
+                }}
+                khiMoTrangCaNhan={xuLyMoTrangCaNhan}
+                khiThichBai={xuLyThichBai}
+                khiNhanDupThich={xuLyNhanDupThich}
+                khiLuuBai={xuLyLuuBoLuuBai}
+                khiThemBinhLuan={xuLyThemBinhLuan}
+                khiSuaBai={(bai) => {
+                  setBaiDangSua(bai);
+                  setMoHopDangBai(true);
+                }}
+                khiXoaBai={xuLyXoaBaiViet}
+                khiKhoiPhucBai={() => setDanhSachBaiViet(BAI_VIET_MAU)}
+              />
             }
-            mucConHoSo={mucConHoSo}
-            khiDoiMucCon={setMucConHoSo}
-            khiQuayLaiHoSoCuaToi={() => setMaNguoiDangXem(null)}
-            khiMoCaiDat={() => setTrangDangMo("caiDat")}
-            khiCapNhatHoSo={xuLyCapNhatHoSo}
-            khiBoLuuBai={xuLyLuuBoLuuBai}
           />
-        )}
 
-        {/* Trang 3C: Trang Cài đặt đổi nền & khôi phục dữ liệu (khi trangDangMo === "caiDat") */}
-        {trangDangMo === "caiDat" && (
-          <TrangCaiDat
-            hoSo={hoSo}
-            giaoDien={giaoDien}
-            khiDoiGiaoDien={setGiaoDien}
-            khiKhoiPhucDuLieu={xuLyKhoiPhucDuLieu}
-            khiQuayLai={() => setTrangDangMo("caNhan")}
+          <Route
+            path="/create"
+            element={
+              <CreatePostPage
+                hoSo={hoSo}
+                tacGiaDangChon={tacGiaDangChon}
+                viTriDinhKem={viTriDinhKem}
+                khiBoViTriDinhKem={() => setViTriDinhKem(null)}
+                dangGuiBai={dangGuiBai}
+                loiGuiBai={loiGuiBai}
+                khiLuuBai={xuLyLuuBaiViet}
+              />
+            }
           />
-        )}
+
+          <Route
+            path="/map"
+            element={
+              <MapPage
+                selectedLocation={selectedLocation}
+                onChooseLocation={setSelectedLocation}
+                onUseForPost={() => {
+                  if (!selectedLocation) return;
+                  setViTriDinhKem(selectedLocation);
+                  navigate("/create");
+                }}
+              />
+            }
+          />
+
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                hoSo={hoSo}
+                baiVietDaLuu={danhSachBaiViet.filter((bai) => bai.daLuu)}
+                nguoiDangXem={nguoiDangXem}
+                baiVietCuaNguoiXem={
+                  nguoiDangXem
+                    ? danhSachBaiViet.filter(
+                        (bai) => bai.maTacGia === nguoiDangXem.ma
+                      )
+                    : []
+                }
+                mucConHoSo={mucConHoSo}
+                khiDoiMucCon={setMucConHoSo}
+                khiQuayLaiTrangTruoc={() => {
+                  setMaNguoiDangXem(null);
+                  setTaiKhoanKhacTam(null);
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate("/");
+                  }
+                }}
+                khiQuayLaiHoSoCuaToi={() => {
+                  setMaNguoiDangXem(null);
+                  setTaiKhoanKhacTam(null);
+                }}
+                khiMoCaiDat={() => navigate("/settings")}
+                khiCapNhatHoSo={xuLyCapNhatHoSo}
+                khiBoLuuBai={xuLyLuuBoLuuBai}
+              />
+            }
+          />
+
+          <Route
+            path="/settings"
+            element={
+              <TrangCaiDat
+                hoSo={hoSo}
+                giaoDien={giaoDien}
+                khiDoiGiaoDien={setGiaoDien}
+                khiKhoiPhucDuLieu={xuLyKhoiPhucDuLieu}
+                khiQuayLai={() => navigate("/profile")}
+              />
+            }
+          />
+
+          <Route path="/about" element={<AboutPage />} />
+
+          <Route
+            path="*"
+            element={
+              <section className="panel-card router-page-card not-found-card">
+                <h2>404</h2>
+                <p>Không tìm thấy trang.</p>
+                <Link to="/" className="btn-primary">
+                  ← Quay về Trang chủ
+                </Link>
+              </section>
+            }
+          />
+        </Routes>
       </main>
 
       {/* Tầng 4: Thanh điều hướng cố định ở đáy màn hình (Trang chủ, Cá nhân & Đổi Sáng/Tối) */}
       <ThanhDieuHuongDay
-        trangDangMo={trangDangMo === "caiDat" ? "caNhan" : trangDangMo}
+        trangDangMo={trangThanhDay}
         khiChuyenTrang={xuLyChuyenTrang}
         giaoDien={giaoDien}
         khiDoiGiaoDien={() =>

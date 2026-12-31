@@ -5,6 +5,7 @@ const MapView = lazy(() => import("./MapView"));
 function TheBaiViet({
   baiViet,
   laBaiCuaToi,
+  khiMoTrangCaNhan,
   khiThichBai,
   khiNhanDupThich,
   khiLuuBai,
@@ -35,9 +36,14 @@ function TheBaiViet({
 
   return (
     <article className="panel-card ig-post-card" id={`bai-viet-${baiViet.ma}`}>
-      {/* Đầu bài viết: Ảnh đại diện + tên tác giả + giờ đăng */}
+      {/* Đầu bài viết: Ảnh đại diện + tên tác giả (bấm để tới trang cá nhân của tài khoản đó) */}
       <div className="ig-post-header">
-        <div className="ig-author">
+        <button
+          type="button"
+          className="ig-author ig-author-btn"
+          onClick={() => khiMoTrangCaNhan?.(baiViet.maTacGia, baiViet)}
+          title={`Xem trang cá nhân của ${baiViet.tacGia}`}
+        >
           <div className="fb-chat-avatar-wrap">
             {baiViet.anhDaiDien ? (
               <img
@@ -54,7 +60,7 @@ function TheBaiViet({
               </div>
             )}
           </div>
-          <div>
+          <div className="ig-author-meta">
             <strong>{baiViet.tacGia}</strong>
             <span className="ig-time">
               {baiViet.gioDang}
@@ -62,7 +68,7 @@ function TheBaiViet({
               {baiViet.daSua ? " · Đã chỉnh sửa" : ""}
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Nội dung chữ của bài viết (Bài 3: Xem thêm / Thu gọn với bài > 120 ký tự) */}
@@ -233,6 +239,7 @@ function DanhSachBaiViet({
   danhSachBaiViet,
   tongSoBai,
   dangCoBoLoc,
+  khiMoTrangCaNhan,
   khiThichBai,
   khiNhanDupThich,
   khiLuuBai,
@@ -268,6 +275,7 @@ function DanhSachBaiViet({
           laBaiCuaToi={
             !bai.maTacGia || bai.maTacGia === "chau" || bai.tacGia === hoSo.ten
           }
+          khiMoTrangCaNhan={khiMoTrangCaNhan}
           khiThichBai={khiThichBai}
           khiNhanDupThich={khiNhanDupThich}
           khiLuuBai={khiLuuBai}
@@ -313,6 +321,7 @@ function BangTinTrangChu({
   khiTaiLaiApi,
   khiXoaBoLoc,
   khiMoDangBai,
+  khiMoTrangCaNhan,
   khiThichBai,
   khiNhanDupThich,
   khiLuuBai,
@@ -422,7 +431,12 @@ function BangTinTrangChu({
       <section className="feed-container">
       {/* 1. Thanh mở / đóng biểu mẫu đăng bài (Bài 2: toán tử ? : và &&) */}
       <div className="panel-card compact-composer-bar">
-        <div className="fb-chat-avatar-wrap">
+        <button
+          type="button"
+          className="fb-chat-avatar-wrap avatar-link-btn"
+          onClick={() => khiMoTrangCaNhan?.(userDangChon.ma || "chau")}
+          title={`Xem trang cá nhân của ${userDangChon.ten}`}
+        >
           {userDangChon.anhDaiDien ? (
             <img
               src={userDangChon.anhDaiDien}
@@ -437,7 +451,7 @@ function BangTinTrangChu({
               {userDangChon.chuDaiDien}
             </div>
           )}
-        </div>
+        </button>
 
         <button
           type="button"
@@ -590,6 +604,7 @@ function BangTinTrangChu({
           danhSachBaiViet={danhSachBaiViet}
           tongSoBai={tongSoBai}
           dangCoBoLoc={dangCoBoLoc}
+          khiMoTrangCaNhan={khiMoTrangCaNhan}
           khiThichBai={khiThichBai}
           khiNhanDupThich={khiNhanDupThich}
           khiLuuBai={khiLuuBai}
@@ -641,7 +656,11 @@ function BangTinTrangChu({
                   <button
                     type="button"
                     className={`side-user-item ${dangChon ? "active" : ""}`}
-                    onClick={() => khiChonNguoiDang?.(user.ma)}
+                    onClick={() => {
+                      khiChonNguoiDang?.(user.ma);
+                      khiMoTrangCaNhan?.(user.ma);
+                    }}
+                    title={`Mở trang cá nhân của ${user.ten}`}
                   >
                     {user.anhDaiDien ? (
                       <img

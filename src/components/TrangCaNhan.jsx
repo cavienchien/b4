@@ -4,7 +4,7 @@
    - [PHẦN 1] Khung đầu hồ sơ: Đổi ảnh đại diện, Sửa hồ sơ (tên + trạng thái), nút ⚙️ Cài đặt
    - [PHẦN 2] 2 mục chuyển đổi: Tường kỷ niệm (tải ảnh, phóng to, xóa) & Bài viết đã lưu
    ============================================================================ */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function TrangCaNhan({
   hoSo,
@@ -13,6 +13,7 @@ function TrangCaNhan({
   baiVietCuaNguoiXem = [],
   mucConHoSo = "tuong",
   khiDoiMucCon,
+  khiQuayLaiTrangTruoc,
   khiQuayLaiHoSoCuaToi,
   khiMoCaiDat,
   khiCapNhatHoSo,
@@ -29,6 +30,18 @@ function TrangCaNhan({
 
   const [chuThichAnhTuong, setChuThichAnhTuong] = useState("");
   const [anhPhongTo, setAnhPhongTo] = useState(null);
+
+  // Nhấn phím Esc khi đang xem trang cá nhân của người khác để thoát nhanh về trang trước (như Facebook)
+  useEffect(() => {
+    if (!nguoiDangXem) return;
+    function xuLyEsc(suKien) {
+      if (suKien.key === "Escape") {
+        (khiQuayLaiTrangTruoc || khiQuayLaiHoSoCuaToi)?.();
+      }
+    }
+    window.addEventListener("keydown", xuLyEsc);
+    return () => window.removeEventListener("keydown", xuLyEsc);
+  }, [nguoiDangXem, khiQuayLaiTrangTruoc, khiQuayLaiHoSoCuaToi]);
 
   // Mở biểu mẫu sửa hồ sơ và nạp sẵn dữ liệu hiện tại
   function xuLyBatDauSua() {
@@ -104,24 +117,44 @@ function TrangCaNhan({
     khiCapNhatHoSo({ ...hoSo, anhTuong: danhSachCapNhat });
   }
 
-  // Chế độ xem trang cá nhân của một người dùng khác (mở từ Thanh tìm kiếm)
+  // Chế độ xem trang cá nhân của một người dùng khác (luồng quay lại tự nhiên như Facebook)
   if (nguoiDangXem) {
     return (
-      <section className="yope-space">
+      <section className="yope-space profile-view-animate">
         {/* Khung thông tin người dùng đang xem */}
         <div className="cosmic-hero">
           <div className="cosmic-planet planet-one" />
           <div className="cosmic-planet planet-two" />
 
-          {/* Nút quay lại trang cá nhân của mình */}
-          <div className="hero-top-actions">
+          {/* Thanh điều hướng trên cùng: Quay lại trang trước (như Facebook) + Hồ sơ của tôi / Đóng */}
+          <div className="hero-top-actions profile-fb-bar">
             <button
               type="button"
               className="btn-ghost hero-edit-btn"
-              onClick={khiQuayLaiHoSoCuaToi}
+              onClick={() => (khiQuayLaiTrangTruoc || khiQuayLaiHoSoCuaToi)?.()}
+              title="Quay lại trang bạn vừa xem (Esc)"
             >
-              ← Trang cá nhân của bạn
+              ← Quay lại
             </button>
+            <div className="profile-fb-right-actions">
+              <button
+                type="button"
+                className="btn-ghost hero-edit-btn"
+                onClick={khiQuayLaiHoSoCuaToi}
+                title="Mở trang cá nhân của bạn"
+              >
+                👤 Hồ sơ của tôi
+              </button>
+              <button
+                type="button"
+                className="btn-ghost hero-close-btn"
+                onClick={() => (khiQuayLaiTrangTruoc || khiQuayLaiHoSoCuaToi)?.()}
+                title="Đóng (Esc)"
+                aria-label="Đóng trang cá nhân"
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
           {/* Ảnh đại diện và dòng trạng thái của người này */}
